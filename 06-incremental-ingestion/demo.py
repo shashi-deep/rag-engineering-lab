@@ -1,19 +1,21 @@
 """Show stale answers, then a sync that leaves none:
 uv run python 06-incremental-ingestion/demo.py"""
 
+import re
 import tempfile
 from pathlib import Path
 
 from days import day_one, day_two
 from ingest import by_content, by_position, live_rows, stale, sync
-from stores import Manifest, VectorStore, search
+from stores import Manifest, Row, VectorStore, search
 
 from raglab.embed import VectorCache
 
-QUESTIONS = [
-    "How long do we hold on to pictures of people's doorsteps?",
-    "How long can vans manage if the map company goes away?",
-]
+# question -> the words to look for in the results
+QUESTIONS = {
+    "How long do we hold on to pictures of people's doorsteps?": r"kept for \d+ days only",
+    "How long can vans manage if the map company goes away?": r"Without the map supplier",
+}
 
 
 class Crash(Exception):
@@ -33,6 +35,15 @@ def crash_at(number: int):
     return step
 
 
+def show(rows: list[Row], old: list[Row], cache: VectorCache) -> None:
+    for question, words in QUESTIONS.items():
+        print(f"    {question}")
+        for row in search(rows, cache.queries([question])[0], 3):
+            found = re.search(words, row.text)
+            text = f'"{found.group()}"' if found else ""
+            print(f"      {'STALE' if row in old else 'ok':<6}{row.doc:<41}{text}")
+
+
 def main() -> None:
     cache = VectorCache("data/sections-768.npz")
     one, two = day_one(), day_two()
@@ -46,32 +57,24 @@ def main() -> None:
             rows = store.rows()
             old = stale(rows, two)
             print(f"=== {title}: {len(rows)} chunks after day two, {len(old)} of them stale")
-            for question in QUESTIONS:
-                print(f"    {question}")
-                for row in search(rows, cache.queries([question])[0], 3):
-                    mark = "STALE" if row in old else "ok"
-                    print(f"      {mark:<6}{row.doc:<34}{row.text.split(chr(10))[2][:40]}")
+            show(rows, old, cache)
 
-        print("\n=== sync")
+        print("=== sync")
         store, manifest = VectorStore(folder / "v.db"), Manifest(folder / "m.db")
         print("    day one  ", sync(one, store, manifest, cache.docs))
-        for number in (3, 9, 30):
+        for number in (3, 9):
             store.step = manifest.step = crash_at(number)
             try:
                 sync(two, store, manifest, cache.docs)
             except Crash as crash:
-                seen = live_rows(store, manifest)
-                versions = {r.doc: 0 for r in seen}
-                print(f"    crash {crash}; readers see {len(versions)} documents")
+                left = len(store.rows()) - len(live_rows(store, manifest))
+                print(f"    crash {crash}; {left} unpublished or old chunks, hidden from readers")
         store.step = manifest.step = lambda name: None
         print("    day two  ", sync(two, store, manifest, cache.docs))
         print("    once more", sync(two, store, manifest, cache.docs))
         rows = live_rows(store, manifest)
         print(f"    {len(rows)} chunks, {len(stale(store.rows(), two))} stale")
-        for question in QUESTIONS:
-            print(f"    {question}")
-            for row in search(rows, cache.queries([question])[0], 3):
-                print(f"      ok    {row.doc:<34}{row.text.split(chr(10))[2][:40]}")
+        show(rows, stale(rows, two), cache)
 
 
 if __name__ == "__main__":
