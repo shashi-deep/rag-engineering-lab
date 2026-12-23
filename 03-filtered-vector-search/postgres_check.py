@@ -76,6 +76,7 @@ def main() -> None:
                     "ANALYZE items",
                 ],
                 "HNSW per filter value": [
+                    f"DROP INDEX items_btree_{COLUMNS[name]}",
                     f"CREATE INDEX items_part_{COLUMNS[name]} ON items "
                     f"USING hnsw (embedding vector_l2_ops) WHERE {COLUMNS[name]}",
                     "ANALYZE items",
@@ -94,6 +95,7 @@ def main() -> None:
         "default matches the changelog": default == ("strict_order" if major >= 1 else "off"),
         "off loses rows": results["1.0% of rows", "index, off"] < WANTED,
         "strict_order returns them": results["1.0% of rows", "index, strict_order"] == WANTED,
+        "a B-tree returns them too": results["far cluster", "B-tree on the filter"] == WANTED,
     }
     for text, passed in checks.items():
         print(f"{'ok  ' if passed else 'FAIL'} {text}")
