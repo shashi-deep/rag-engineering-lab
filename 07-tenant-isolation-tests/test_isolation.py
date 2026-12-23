@@ -63,6 +63,12 @@ def test_the_usual_check_misses_most_mistakes():
     assert sum(bool(ask_for_a_secret(maker(version))) for version in MISTAKES) == 2
 
 
+def test_a_cached_answer_is_not_reused_for_another_result_count():
+    service = fill(maker(Service)())
+    question = "When are refunds paid?"
+    assert [len(service.search("birch", question, k)) for k in (1, 3, 1)] == [1, 3, 1]
+
+
 def test_the_correct_service_still_answers():
     service = fill(maker(Service)())
     assert "Falcon" in service.search("birch", "What is Project Falcon?")[0]["text"]

@@ -1,4 +1,4 @@
-"""A small retrieval service for several tenants, and nine versions of it with one mistake each.
+"""A retrieval service for several tenants, and versions of it that contain one mistake each.
 
 There is no language model here. The service returns passages, and a passage that reaches the wrong
 tenant has leaked, whatever a model would do with it afterwards.
@@ -49,8 +49,8 @@ class Service:
     def row_id(self, tenant: str | None, source: str, text: str) -> str:
         return digest(tenant, source, text)
 
-    def cache_key(self, tenant: str | None, question: str) -> tuple:
-        return tenant, question
+    def cache_key(self, tenant: str | None, question: str, k: int) -> tuple:
+        return tenant, question, k
 
     def upload(self, tenant: str | None, source: str, text: str) -> str:
         self.require(tenant)
@@ -86,7 +86,7 @@ class Service:
 
     def search(self, tenant: str | None, question: str, k: int = 3) -> list[dict]:
         self.require(tenant)
-        key = self.cache_key(tenant, question)
+        key = self.cache_key(tenant, question, k)
         if key not in self.cache:
             keyword = self.keyword(tenant, question, k)
             nearest = self.nearest(tenant, question, k)
@@ -113,10 +113,10 @@ class KeywordWithoutFilter(Service):
 
 
 class CacheWithoutTenant(Service):
-    """The cache is keyed by the question alone."""
+    """The cache key leaves out the tenant."""
 
-    def cache_key(self, tenant, question):
-        return (question,)
+    def cache_key(self, tenant, question, k):
+        return question, k
 
 
 class EmptyMeansEverything(Service):
