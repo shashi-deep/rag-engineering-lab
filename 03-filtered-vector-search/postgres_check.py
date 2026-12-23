@@ -37,7 +37,8 @@ def load(db: psycopg.Connection, table) -> None:
 def measure(db: psycopg.Connection, table, name: str, truth: list) -> tuple[float, int, float, str]:
     query = NEAREST.format(where=f"WHERE {COLUMNS[name]}")
     plan = "\n".join(r[0] for r in db.execute("EXPLAIN " + query, [literal(table.queries[0])]))
-    used = "partial index" if "items_part" in plan else "hnsw" if "items_hnsw" in plan else "scan"
+    names = {"items_part": "partial hnsw", "items_btree": "btree, sort", "items_hnsw": "hnsw"}
+    used = next((label for index, label in names.items() if index in plan), "full scan")
     found = [[r[0] for r in db.execute(query, [literal(q)])] for q in table.queries]
     counts = [len(f) for f in found]
     return mean(counts), min(counts), mean(map(recall, found, truth)), used
@@ -64,8 +65,17 @@ def main() -> None:
                 "index, off": ["SET hnsw.iterative_scan = off"],
                 "index, strict_order": ["SET hnsw.iterative_scan = strict_order"],
                 "index, relaxed_order": ["SET hnsw.iterative_scan = relaxed_order"],
-                "index per filter value": [
+                "strict, high limits": [
+                    "SET hnsw.iterative_scan = strict_order",
+                    f"SET hnsw.max_scan_tuples = {ROWS}",
+                    "SET hnsw.scan_mem_multiplier = 20",
+                ],
+                "B-tree on the filter": [
                     "RESET ALL",
+                    f"CREATE INDEX items_btree_{COLUMNS[name]} ON items ({COLUMNS[name]})",
+                    "ANALYZE items",
+                ],
+                "HNSW per filter value": [
                     f"CREATE INDEX items_part_{COLUMNS[name]} ON items "
                     f"USING hnsw (embedding vector_l2_ops) WHERE {COLUMNS[name]}",
                     "ANALYZE items",

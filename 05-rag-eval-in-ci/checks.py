@@ -13,7 +13,8 @@ REFUSAL = re.compile(
 )
 # Anything with a digit in it, and dotted or underscored names: 14, 0.05, 23:30, LDG-4102, a.b_c
 VALUE = re.compile(r"[A-Za-z]*[\w.,:-]*\d[\w.,:-]*|\b[a-z]+(?:[._][a-z_]+)+\b", re.I)
-WORDS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+SMALL_NUMBERS = "zero one two three four five six seven eight nine ten eleven twelve"
+WORDS = SMALL_NUMBERS.split()
 
 
 def plain(text: str) -> str:
