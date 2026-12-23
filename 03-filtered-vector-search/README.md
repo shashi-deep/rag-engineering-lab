@@ -16,18 +16,35 @@ DATABASE_URL=postgresql://... uv run --group postgres python 03-filtered-vector-
 
 ## Result on Postgres 17
 
-50,000 synthetic rows, 50 queries, 10 rows wanted, measured in CI. "Recall" is the share of the true ten.
+50,000 synthetic rows, 50 queries, 10 rows wanted, from the CI run on 23 December 2026. "Recall" is the share of
+the true ten. This is the output for pgvector 1.0.0, shortened to the interesting lines:
 
-PGTABLE
+```
+Postgres 17.12, pgvector 1.0.0, 50000 rows, top 10
+hnsw.iterative_scan is 'strict_order' when nobody sets it
+
+filter         setting                 plan            rows back  fewest  recall
+1.0% of rows   index, default setting  hnsw                 10.0      10    0.88
+1.0% of rows   index, off              hnsw                  0.4       0    0.04
+1.0% of rows   index, relaxed_order    hnsw                 10.0      10    0.96
+1.0% of rows   B-tree on the filter    btree, sort          10.0      10    1.00
+1.0% of rows   HNSW per filter value   partial hnsw         10.0      10    1.00
+
+far cluster    index, default setting  hnsw                  7.4       0    0.15
+far cluster    index, off              hnsw                  0.0       0    0.00
+far cluster    index, relaxed_order    hnsw                  7.4       0    0.53
+far cluster    strict, high limits     hnsw                 10.0      10    0.19
+far cluster    B-tree on the filter    btree, sort          10.0      10    1.00
+far cluster    HNSW per filter value   partial hnsw         10.0      10    0.99
+```
 
 pgvector 1.0.0 (8 December 2026) switched iterative scans on for HNSW: the index is asked for more rows until
-ten pass the filter. The check confirms it: `hnsw.iterative_scan` is `off` in 0.8.7 and `strict_order` in 1.0.0
-when nobody sets it.
+ten pass the filter. The same check on 0.8.7 shows the default `off`, and 0.4 rows for the 1 percent filter.
 
-It does not solve everything. In the last filter, all matching rows are far away from the query. There the scan
-reaches its limits (`hnsw.max_scan_tuples` and memory) before it has ten rows. With higher limits it returned
-ten, but mostly not the nearest ten. In strict order, a row that turns up late and is nearer than the last one is
-dropped.
+It does not solve everything. In "far cluster", all matching rows are far away from the query. There the scan
+reaches its limits (`hnsw.max_scan_tuples` or memory) before it has ten rows. With higher limits it returned
+ten, but mostly not the nearest ten. In strict order, a row that turns up late and is nearer than the last one
+is dropped.
 
 What worked best was the plainest option. An ordinary B-tree on the filter column let Postgres fetch the few
 matching rows and sort them exactly. For the 10 percent filter the planner kept using HNSW.
@@ -41,14 +58,12 @@ the number of vectors compared per query.
 filter         method                      rows back  fewest  recall  distances
 1.0% of rows   filter after the index            0.3       0    0.03        220
 1.0% of rows   same, ef_search 400               3.4       0    0.34       1677
-1.0% of rows   iterative, max 1000 rows          7.8       4    0.77       2922
 1.0% of rows   iterative, max 20000 rows        10.0      10    0.94       3230
 1.0% of rows   filter first, no index           10.0      10    1.00         44
 1.0% of rows   index per filter value           10.0      10    1.00         45
 ```
 
-A rule of thumb follows from the first line: rows back is about `ef_search` times the share of rows that match.
-With 40 and 1 percent that is 0.4.
+Rule of thumb: rows back is about `ef_search` times the share of rows that match, here 40 x 1 percent = 0.4.
 
 ## Which one to use
 
@@ -60,7 +75,8 @@ With 40 and 1 percent that is 0.4.
 ## Limits
 
 - The vectors are synthetic, with 32 numbers in 50 clusters. Real embeddings have more numbers and a different shape.
-- HNSW uses random levels, so the Postgres figures change a little from run to run.
+- HNSW uses random levels, so the Postgres figures change from run to run. Recall for the far cluster with the
+  default setting was between 0.15 and 0.20 in three runs.
 - The Python index is for learning. When it reaches its row limit it stops, while pgvector still returns the
   candidates it has left.
 - Not covered: indexes that look at the filter while they walk the graph, as in
