@@ -1,8 +1,8 @@
 """Fail the build when answers get worse.
 
-uv run python 05-rag-eval-in-ci/gate.py                       check the main configuration
-uv run python 05-rag-eval-in-ci/gate.py --config no-keyword   check a proposed change
-uv run python 05-rag-eval-in-ci/gate.py --update              accept the current scores
+uv run python 05-rag-eval-in-ci/quality_gate.py                       check the main configuration
+uv run python 05-rag-eval-in-ci/quality_gate.py --config no-keyword   check a proposed change
+uv run python 05-rag-eval-in-ci/quality_gate.py --update              accept the current scores
 """
 
 from __future__ import annotations

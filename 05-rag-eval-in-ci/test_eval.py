@@ -3,8 +3,8 @@ import json
 import pytest
 from checks import correct, refused, unsupported, values
 from evaluate import CONFIGS, Report, agreement, evaluate, load_cases
-from gate import BASELINE, main, verdict
 from pipeline import Config, MissingRecording, Pipeline, Recordings
+from quality_gate import BASELINE, main, verdict
 
 
 @pytest.fixture(scope="module")

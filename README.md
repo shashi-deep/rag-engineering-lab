@@ -3,9 +3,9 @@
 Seven small projects on running retrieval for language models: how good the search is, and what goes wrong
 when the index, the model or the documents change.
 
-Everything runs on one synthetic corpus: the operations handbook, error codes, runbooks, incident logs and
+Five of them share one synthetic corpus: the operations handbook, error codes, runbooks, incident logs and
 release notes of Tarnwick, a parcel company that does not exist. It has 94 documents and 216 questions, of
-which 201 have a labelled answer and 15 have none.
+which 201 have a labelled answer and 15 have none. Projects 03 and 07 use small synthetic data of their own.
 
 | Project | Problem | Result |
 | --- | --- | --- |

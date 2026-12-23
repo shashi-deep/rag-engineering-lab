@@ -9,7 +9,7 @@ needs no model in CI.
 
 ```
 uv run python 05-rag-eval-in-ci/demo.py                        # main, then three proposed changes
-uv run python 05-rag-eval-in-ci/gate.py --config no-keyword    # one change; exit code 1
+uv run python 05-rag-eval-in-ci/quality_gate.py --config no-keyword    # one change; exit code 1
 uv run pytest 05-rag-eval-in-ci
 ```
 
@@ -46,7 +46,7 @@ one sentence is added to the prompt, answers are not recorded again
   so an old answer can never vouch for a new version.
 - `checks.py` has the rules: expected facts with accepted spellings, numbers and names that appear nowhere in the
   passages, and one agreed sentence for "no answer".
-- `gate.py` compares with `baseline.json`. One of 30 answers may flip, two may not.
+- `quality_gate.py` compares with `baseline.json`. One of 30 answers may flip, two may not.
 - `record.py` asks the model for answers that are missing. The diff of `recordings.jsonl` then shows in the pull
   request what the model says now.
 
