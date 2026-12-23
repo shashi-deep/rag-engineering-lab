@@ -4,7 +4,7 @@ from statistics import mean
 import numpy as np
 import pytest
 from embedders import Nomic, WordHash
-from gate import compare, hits, migrate
+from gate import Row, compare, hits, migrate
 from index import Index, IndexMismatch, current, switch
 
 from raglab.corpus import load_docs, load_questions, sections
@@ -80,7 +80,14 @@ def test_the_gate(lab, tmp_path, embedder, allowed):
     assert current(alias) == ("new" if allowed else "old")
 
 
-def test_a_gain_in_one_type_does_not_pay_for_a_loss_in_another(lab):
+def test_a_drop_of_exactly_the_limit_passes_and_one_question_more_does_not():
+    for answered in range(4, 61):  # out of 60, so three questions are 0.05
+        old = answered / 60
+        assert Row("a", 60, old, (answered - 3) / 60, lost=3, gained=0).passed, answered
+        assert not Row("a", 60, old, (answered - 4) / 60, lost=4, gained=0).passed, answered
+
+
+def test_a_gain_in_one_type_does_not_pay_for_a_loss_in_another():
     questions = [{"type": "a"}] * 10 + [{"type": "b"}] * 10
     old = [False] * 10 + [True] * 10
     new = [True] * 10 + [False] * 5 + [True] * 5

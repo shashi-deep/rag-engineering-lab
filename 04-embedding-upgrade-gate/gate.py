@@ -23,7 +23,8 @@ class Row:
 
     @property
     def passed(self) -> bool:
-        return self.old - self.new <= MAX_DROP
+        # A drop of exactly MAX_DROP passes. In floats, 35/60 - 32/60 is slightly more than 0.05.
+        return self.old - self.new <= MAX_DROP + 1e-9
 
 
 def hits(index: Index, embedder, chunks: list[Chunk], questions: list[dict]) -> list[bool]:
