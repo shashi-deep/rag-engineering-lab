@@ -100,6 +100,12 @@ def test_correct_needs_every_fact_and_no_refusal():
     assert not correct("The team lead signs. Not in the documents.", [["team lead"]])
 
 
+@pytest.mark.parametrize("answer", ["At most 25% of tenants.", "At most 25 percent.", "It is 25%"])
+def test_a_fact_can_be_spelled_with_a_symbol(answer):
+    assert correct(answer, [["25 percent", "25%"]])
+    assert not correct(answer, [["5 percent", "5%"]])
+
+
 def test_only_the_agreed_sentence_counts_as_a_refusal():
     assert refused("Not in the documents.")
     assert not refused("The passages do not say, but it is probably Python.")

@@ -41,5 +41,9 @@ def refused(answer: str) -> bool:
 def correct(answer: str, facts: list[list[str]]) -> bool:
     """Every fact must be there in one of its spellings, and the answer must not be a refusal."""
     text = plain(answer)
-    found = [any(re.search(rf"\b{re.escape(plain(s))}\b", text) for s in f) for f in facts]
-    return all(found) and not refused(answer)
+
+    def stated(spelling: str) -> bool:
+        # A plain \b would miss "25%", because % is not a word character.
+        return bool(re.search(rf"(?<!\w){re.escape(plain(spelling))}(?!\w)", text))
+
+    return all(any(map(stated, spellings)) for spellings in facts) and not refused(answer)
