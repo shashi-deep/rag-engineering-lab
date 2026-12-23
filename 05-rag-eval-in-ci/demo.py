@@ -2,6 +2,8 @@
 uv run python 05-rag-eval-in-ci/demo.py"""
 
 import gate
+from evaluate import agreement
+from pipeline import Pipeline
 
 CHANGES = {
     "main": "no change",
@@ -15,3 +17,7 @@ if __name__ == "__main__":
         print(f"\n{title}")
         code = gate.main(["--config", name])
         print(f"  exit code {code}")
+    same, total = agreement(Pipeline())
+    print(
+        f"\nThe rule for 'correct' agrees with {same} of {total} labels made by reading the answers"
+    )

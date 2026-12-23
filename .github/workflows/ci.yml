@@ -37,6 +37,7 @@ jobs:
           - 02-chunking-benchmark
           - 03-filtered-vector-search
           - 04-embedding-upgrade-gate
+          - 05-rag-eval-in-ci
           - 06-incremental-ingestion
           - 07-tenant-isolation-tests
     steps:

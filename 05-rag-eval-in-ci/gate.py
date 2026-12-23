@@ -18,18 +18,15 @@ BASELINE = HERE / "baseline.json"
 TOLERANCE = 0.04  # one case out of 30 may flip, two may not
 
 
-def verdict(report: Report, baseline: dict[str, float]) -> list[str]:
-    """Reasons to fail the build."""
+def verdict(report: Report, baseline: dict[str, float]) -> dict[str, str]:
+    """Reasons to fail the build, by score."""
     if report.missing:
-        return [
-            f"{report.missing} requests have no recorded answer. The prompt, the passages or the "
-            "model changed, so the old answers prove nothing. Run record.py and review the diff."
-        ]
-    return [
-        f"{name} fell from {baseline[name]:.2f} to {score:.2f}"
+        return {"recordings": f"{report.missing} requests have no recorded answer. Run record.py."}
+    return {
+        name: f"{name} fell from {baseline[name]:.2f} to {score:.2f}"
         for name, score in report.scores.items()
         if score < baseline[name] - TOLERANCE
-    ]
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -37,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--config", choices=CONFIGS, default="main")
     parser.add_argument("--update", action="store_true")
     args = parser.parse_args(argv)
+    sys.stdout.reconfigure(errors="backslashreplace")
 
     report = evaluate(Pipeline(), CONFIGS[args.config])
     if args.update and not report.missing:
@@ -45,11 +43,10 @@ def main(argv: list[str] | None = None) -> int:
     for name, score in report.scores.items():
         print(f"  {name:<10}{baseline[name]:.2f} -> {score:.2f}")
     reasons = verdict(report, baseline)
-    for reason in reasons:
+    for name, reason in reasons.items():
         print(f"  FAIL {reason}")
-    if reasons:
-        for problem in report.problems[:6]:
-            print(f"       {problem}")
+        for problem in report.problems.get(name, [])[:2]:
+            print(f"       {problem[:110]}")
     print("  build fails" if reasons else "  build passes")
     return 1 if reasons else 0
 

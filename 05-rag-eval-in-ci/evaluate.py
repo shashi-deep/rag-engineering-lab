@@ -22,7 +22,7 @@ UNANSWERABLE = 10
 @dataclass
 class Report:
     scores: dict[str, float] = field(default_factory=dict)
-    problems: list[str] = field(default_factory=list)
+    problems: dict[str, list[str]] = field(default_factory=dict)
     missing: int = 0
 
 
@@ -53,8 +53,22 @@ def evaluate(pipeline: Pipeline, config: Config) -> Report:
         for name, passed in checks.items():
             results[name].append(passed)
             if not passed:
-                detail = f" {sorted(extra)}" if name == "grounded" else ""
-                report.problems.append(f"not {name}{detail}: {question}")
+                detail = f"{sorted(extra)} in: " if name == "grounded" else ""
+                text = f"{question} -> {detail}{' '.join(answer.split())}"
+                report.problems.setdefault(name, []).append(text)
     if not report.missing:
         report.scores = {name: sum(r) / len(r) for name, r in results.items()}
     return report
+
+
+def agreement(pipeline: Pipeline) -> tuple[int, int]:
+    """How often the string rule for `correct` agrees with labels made by reading the answers."""
+    labels = json.loads((HERE / "labels.json").read_text("utf-8"))
+    same = [
+        correct(pipeline.answer(case["question"], CONFIGS[name])[1], case["facts"])
+        == (case["id"] in right)
+        for name, right in labels.items()
+        for case in load_cases()
+        if case["type"] != "none"
+    ]
+    return sum(same), len(same)

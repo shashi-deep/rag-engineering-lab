@@ -1,3 +1,120 @@
 {"key": "8218a92115d0ef67", "answer": "LDG-4102 refers to an error indicating that **debits and credits in the journal differ** [1].\n\nIt is counted as its own metric for tracking occurrences [2]."}
 {"key": "7a93bce82d8a90b5", "answer": "LDG-4120 refers to an unknown account in the ledger that required opening before use [1].\n\nIncident logs indicate LDG-4120 was associated with issues like slow queries, database replication delays, and duplicate file submissions [2], [3], [6]."}
 {"key": "2f2b45052acb0e00", "answer": "Not in the documents."}
+{"key": "d6c91ab212242881", "answer": "GTW-1007 is an error metric related to keys not being active across all zones immediately after creation [2].\n\nIt was fixed in later versions where requests previously working could report this error [3]."}
+{"key": "b347a920cb3a1823", "answer": "Increased retry delays with random components [3]. Adjust `batch_size` in tracker settings if consumers are evicted too often [1]."}
+{"key": "a7b58389830a817a", "answer": "The issue **PYO-5104** relates to approval lapses in payout service references requiring both approvers to reapprove after delays [2].\n\nIt caused dashboard data gaps and delayed night jobs due to timing issues between approvals [2]."}
+{"key": "1e183220de4b6b19", "answer": "Do not file again; a second filing is treated as a new declaration [1].\n\n[1]"}
+{"key": "4909c8965e13c473", "answer": "FLG-1209 involved slow queries that were addressed by adding an index [2].\n\nError logs for FLG-1209 now include the request ID in version 2.1.0 [3]."}
+{"key": "e671015487983c9c", "answer": "DPS-4102 refers to a sync error indicating the depot certificate has expired or been revoked [1].\n\n[2]"}
+{"key": "3d2539dadf4f8408", "answer": "The default value of `replay.max_inflight` is **64** [2]."}
+{"key": "db566c76082d9fd6", "answer": "`hook.dead_letter_days` is set to **14** [1]."}
+{"key": "a629665957c0cf6a", "answer": "INC-21506 lasted **118 minutes** [1].\n\nIt also lasted **128 minutes** [5]."}
+{"key": "f5335679fe31ccab", "answer": "The record vanishes after 30 days if not restored before nightly deletion [4]. If a legal request is made within 72 hours, only metadata remains [4].\n\n[4]"}
+{"key": "9679c3ae0ec8c703", "answer": "Not in the documents."}
+{"key": "da84b6d8907ce478", "answer": "Within 72 hours of receiving a legal erasure request, records are erased [4]."}
+{"key": "39c22b1836f55299", "answer": "Within the first hour, the privacy officer must notify them [4]. The legal deadline for informing regulators is **72 hours** [4]."}
+{"key": "910fd451bdcb3308", "answer": "The security lead will be notified if you break the glass to gain access [4].\n\nUse it when you need it\u2014it was justified 14 times last year [4]."}
+{"key": "62162093f17961f4", "answer": "Photos of the front door are kept for **90 days** [4]."}
+{"key": "d9d5ef365c66884d", "answer": "Not in the documents."}
+{"key": "81d9e6cb07cd006e", "answer": "Not in the documents."}
+{"key": "ebe6f9e1650b0312", "answer": "The Access team handles identity services, including purchasing decisions for tools [2].\n\nNot in the documents."}
+{"key": "76eb623e75375145", "answer": "A partner can test a \"lost\" package by using the postcode **TE5 1LS**, which triggers a scenario where it\u2019s never scanned and reported as lost after ten minutes [4]."}
+{"key": "6d043055cd817679", "answer": "Not in the documents."}
+{"key": "1b3712afbeb48365", "answer": "You should call the security lead immediately to initiate remote wiping within 48 hours of contact [1]."}
+{"key": "ac55a90721482ed0", "answer": "Never restart from **23:30 to 00:45 UTC** [2]."}
+{"key": "039936576a17dd9b", "answer": "CPU [2].\n\nScaling is based on open connections, not CPU [1]. The gateway does not specify CPU limits directly [3], but customs is limited by government gateway connections [4]."}
+{"key": "fc2ffe315e9ba49e", "answer": "An account is locked for **30 minutes** after too many failed attempts [2]."}
+{"key": "542b8973d3e1f57b", "answer": "31.5 kg [4]."}
+{"key": "8f658e698a7ca330", "answer": "More than 60 days after the promised delivery date [1]."}
+{"key": "4af452a3b230e9aa", "answer": "On Fridays, releases are allowed until noon [1]."}
+{"key": "24d9c8b9a1d023ed", "answer": "Not in the documents."}
+{"key": "6136261ef7677cc0", "answer": "Not in the documents."}
+{"key": "0945bcc3f8ad01e4", "answer": "Not in the documents."}
+{"key": "fb02ceac6d36d2ba", "answer": "Not in the documents."}
+{"key": "9c1a6ff731bc3556", "answer": "Not in the documents."}
+{"key": "86398277450295b2", "answer": "Not in the documents."}
+{"key": "ba23ba994285efbd", "answer": "Not in the documents."}
+{"key": "62ad448482e4aac4", "answer": "Not in the documents."}
+{"key": "580cd7b852dba1fb", "answer": "Not in the documents."}
+{"key": "b944ab0bdc74b3d1", "answer": "Not in the documents."}
+{"key": "ea7bb85def7e9352", "answer": "Not in the documents."}
+{"key": "7b3ce14fa78edc08", "answer": "LDG-4120 is an error related to duplicate file submissions [3]. It appears in the ledger logs when a partner sends the same file twice, causing no changes but triggering this specific issue [2]."}
+{"key": "65b5bbe0286f5d60", "answer": "Not in the documents."}
+{"key": "97c404ceb8b954c1", "answer": "GTW-1007 is counted as its own metric [2]. The error indicates the key hasn\u2019t propagated to all zones yet and should be retried after one minute [1]."}
+{"key": "bfbc40cff5e7102d", "answer": "The error **TRK-4102** now includes the request ID [1].\n\nA cleanup job was added after a network change due to TRK-4102 failing in depots [2]."}
+{"key": "f4ad60a6915efd57", "answer": "The issue requires both approvers to reapprove after more than four hours elapse since their last approval [3]."}
+{"key": "22aad9dba89d437a", "answer": "Not in the documents."}
+{"key": "026492dd7673b9d1", "answer": "FLG-1209 [2] and [3]."}
+{"key": "090a4d1545c59290", "answer": "Not in the documents."}
+{"key": "d63df606c02d4267", "answer": "The default value of **`replay.max_inflight`** is **64**[2]."}
+{"key": "96d3156d6e8332b6", "answer": "Not in the documents."}
+{"key": "41194da56dae853f", "answer": "Not in the documents."}
+{"key": "b26b9a07d6f545f5", "answer": "The worst-case scenario involves a record being hidden and then erased after 30 days due to the nightly job [1].\n\nIf a backup fails (e.g., photos not restored within five weeks), recent claims data could also vanish [3]."}
+{"key": "792e3ce0ef5659d2", "answer": "Not in the documents."}
+{"key": "577fb576d77539bb", "answer": "Within 72 hours of receiving an erasure request, the data is erased [1]."}
+{"key": "0642130b363c413b", "answer": "Within the first hour, the privacy officer must notify them [1]. The legal deadline for informing regulators is 72 hours [1]."}
+{"key": "23b5660b0ced0d15", "answer": "Break the glass to access production [1]."}
+{"key": "bc6a1611428b1f32", "answer": "Photos of front doors are kept for **90 days** [1]."}
+{"key": "7bb2cd804b8f0577", "answer": "No [1]."}
+{"key": "0510c9afa8c6b156", "answer": "A service overview should have at most eight panels [1]."}
+{"key": "47377832f817c5ec", "answer": "The team lead signs for tools costing less than 200 euros a month [1].\n\nNot in the documents."}
+{"key": "14945279cba79d41", "answer": "The sandbox allows partners to test scenarios like lost packages by using special postcodes such as TE5 1LS [1]. Partners can simulate the scenario where parcels are reported as \"lost after ten minutes\" without scanning."}
+{"key": "5a53b66c5bee817f", "answer": "Not in the documents."}
+{"key": "d92d8cebabb85bf0", "answer": "The security lead should be contacted immediately to initiate remote wiping within 48 hours of losing contact [1].\n\nNot in the documents."}
+{"key": "65dd9ff82894080d", "answer": "Never restart from **23:30 to 00:45 UTC** [1]."}
+{"key": "c4bbe5807a4d2374", "answer": "Limited by the government gateway, which allows **10 open connections** [2].\n\nNot in the documents."}
+{"key": "1159e26f871f089c", "answer": "The account locks after ten incorrect attempts within fifteen minutes [1].\n\nIt unlocks automatically after thirty minutes of inactivity [1]."}
+{"key": "8ba3ddcd30734bec", "answer": "The heaviest parcel that rateshop can quote is **31.5 kg** [2]."}
+{"key": "163fdb6a764b1200", "answer": "More than 60 days after the promised delivery date [1]."}
+{"key": "4aafd6801923f0eb", "answer": "The limit on Fridays ends at noon [1]."}
+{"key": "7435f2ab8d540132", "answer": "Not in the documents."}
+{"key": "463243c3115ba4bd", "answer": "Not in the documents."}
+{"key": "a27a2cce41c6e361", "answer": "Not in the documents."}
+{"key": "c4bf2e8cb93b8f71", "answer": "Not in the documents."}
+{"key": "f1715590f17b2721", "answer": "Not in the documents."}
+{"key": "5835d48cba5fd624", "answer": "Not in the documents."}
+{"key": "3e2e9272b9c16554", "answer": "Not in the documents."}
+{"key": "94e8d94ad290640a", "answer": "Not in the documents."}
+{"key": "7392e46c594b8733", "answer": "Not in the documents."}
+{"key": "8046e9f09007b15a", "answer": "Not in the documents."}
+{"key": "72eec023df577487", "answer": "LDG-4102 indicates an **unbalanced journal entry** where debits and credits in the ledger do not match, requiring correction before reprocessing."}
+{"key": "0d02905cf9e3948f", "answer": "LDG-4120 appears to be an **unknown account error** in the ledger service, referencing a missing or unrecognized account in journal entries (as seen in [1]). It also surfaces in incidents like INC-20507 and INC-20980 where issues were resolved by addressing related system or supplier-side problems."}
+{"key": "c443c351a9edeebb", "answer": "HKR-7018 appears to be an internal **incident/error code** (likely \"Hook Relay\" + a numeric identifier) rather than a formal acronym. It tracks specific issues in the `hookrelay` service, such as redirects not being followed or database replication delays."}
+{"key": "2ef5d75863321a41", "answer": "GTW-1007 is an error metric indicating a failed zone activation of a key, appearing only when the key isn\u2019t yet fully deployed across all zones (as seen in **Q2 2026** and fixed later). It was addressed in **gateway 5.27.1 (Q4 2026)** to prevent false reports for successful requests."}
+{"key": "92da4889f276352f", "answer": "Adjust **`tracker.batch_size`** (reduce it) and implement **randomized retry delays** for consumers to prevent evictions, as seen in incidents where slow processing led to partition loss or cleanup failures."}
+{"key": "a6d907844a430c04", "answer": "The issue **PYO-5104** appears to be related to approval timing lapses in payout service workflows, where delays between approvers or misaligned scheduling (e.g., night job adjustments) caused failures. It was later addressed in fixes alongside **PYO-5118**."}
+{"key": "073f89129d3b726a", "answer": "No, you **cannot** file again for **CUS-4120**\u2014the rule explicitly states that a second filing is treated as a new declaration after 15 minutes of no response."}
+{"key": "c644f19d4fef7569", "answer": "FLG-1209 appears to be a **performance or stability issue** in the flagship service, causing slow queries and occasional pod failures (e.g., seen in INC-21382, INC-21653). It was addressed by indexing slow queries (INC-21382) and rolling back/redeploying fixes (INC-21159)."}
+{"key": "53ee16cb757ba3ce", "answer": "**DPS-4102** refers to an error indicating the **depot certificate has expired or been revoked**, causing sync failures in the `depotsync` service."}
+{"key": "9a0bd0f5634de548", "answer": "The default value of **`replay.max_inflight`** is set to **64**, allowing up to 64 concurrently replayed events per customer."}
+{"key": "35c9a4fe252e2c5b", "answer": "The value of `hook.dead_letter_days` is **14** (as shown in the configuration table)."}
+{"key": "f0f5a4259e2729eb", "answer": "INC-21506 lasted **118 minutes** (from Day 2, 05:53 UTC)."}
+{"key": "833132db10cc4418", "answer": "In the worst case, **up to 30 days of work** could vanish\u2014first hidden by a delete button (for up to 30 days) before being permanently erased."}
+{"key": "ba58f65f59be607b", "answer": "Based on **ADR-24**, if you hid (deleted) records, they are erased later\u2014meaning you cannot fully undo them unless restored from backup before deletion. However, if you acted quickly after realizing the mistake, check with your team to see if backups were available for recovery."}
+{"key": "e1945f0aba002164", "answer": "According to **ADR-24**, if someone requests legal erasure of their data, it must be wiped within **72 hours**\u2014skipping the 30-day hidden period."}
+{"key": "7c710e6b5e5badc5", "answer": "Within **72 hours** of first becoming aware, you must notify regulators about the data breach."}
+{"key": "f34a4d571b4e5d41", "answer": "Use the **glass-breaking method**\u2014enter production by providing a reason, triggering security notification, and explaining it the next day via the incident channel."}
+{"key": "53f6dfc5742dc2cb", "answer": "We keep photos of front doors and signatures for **90 days**, as they are considered highly sensitive data."}
+{"key": "42bf17410e9fb7e4", "answer": "No, you cannot\u2014only images built through your company\u2019s pipeline are allowed to run in production, as explicitly stated in **Passage [1]**."}
+{"key": "3303cb5c238ca1d0", "answer": "Based on the provided context, each **service** (like *depot* or *flags*) should have **at most eight panels** per dashboard."}
+{"key": "f42f3179abf328d8", "answer": "The **Access team** (Identity service owner) should sign off on the SaaS purchase since it involves API key management or identity-related integrations, aligning with their role in handling access and tokens. If the tool is strictly non-identity related but under \u20ac200/month, your team lead could approve it per [4]."}
+{"key": "adb72fa208038d33", "answer": "Use **TE5 1LS** as a special postcode\u2014it\u2019s designed to trigger a lost package scenario after just **10 minutes**, allowing partners to test failure cases without delay."}
+{"key": "24d51cbcb5f61c76", "answer": "No, according to passage **[4]**, parcels must only be left with a **previously signed neighbor** or in a **pre-selected safe place**\u2014a simple door note does not count."}
+{"key": "7384d2302244ffc1", "answer": "Report it immediately to the security lead\u2014your laptop may be wiped remotely within 48 hours if no contact is maintained."}
+{"key": "e17b2ba5077f9096", "answer": "No, you cannot restart the **ledger** service at **midnight UTC**\u2014restarts are only allowed between closing runs (e.g., after `ledger.close_start_utc` ends) and explicitly prohibited from **23:30 to 00:45 UTC**."}
+{"key": "735ae63dd69e4f59", "answer": "The **gateway pod\u2019s scaling is limited by its ability to handle open connections**, with each pod refusing new ones after holding **12,000 connections** (from passage [1])."}
+{"key": "5bc1ec01de02436b", "answer": "From **configuration (1)**, `identity.lock_minutes` sets the lock duration to **30 minutes**. The error message (**2**) confirms this as well."}
+{"key": "f8a94f03d9295e79", "answer": "The heaviest parcel **rateshop** can quote is **31.5 kg**, as specified in `quote.max_weight_kg`."}
+{"key": "84fc4e3e434420bf", "answer": "Based on the provided references, a customer should open a claim **within 60 days** of the promised delivery date (from CLM-6601)."}
+{"key": "fb1773195b9e37f5", "answer": "Based on the provided passage **[1]**, you can release until **noon (12:00)** on a Friday."}
+{"key": "7de555b5f5133bbc", "answer": "The provided passages don\u2019t specify salary ranges\u2014this would depend on factors like location (e.g., US vs. EU), company size, industry standards, or specific job contracts. For precise details, check job listings or internal HR policies in your organization."}
+{"key": "5052a41abc355ba6", "answer": "Based on the provided passages, **LDG-4177** isn\u2019t explicitly mentioned. However, given the context of *ledger* incidents (e.g., LDG-4100, LDG-4120), it likely refers to a **specific error code in Ledger 3.x/4.x**, possibly tied to address truncation or data validation failures (similar to LDG-4100\u2019s request ID inclusion). Without the full incident log, it\u2019s unclear\u2014check internal logs for details."}
+{"key": "e8500b5e91fffe55", "answer": "Based on the provided snippets, the **routeplan** service appears to be documented for internal use (likely within a company), but no explicit mention of its programming language is given.\n\nHowever, given the context of logistics and route optimization, it\u2019s plausible that **Python** or **JavaScript** might be used\u2014common choices for such services\u2014but this remains speculative without direct code samples. The documentation itself doesn\u2019t specify."}
+{"key": "985687b09e4e9a71", "answer": "The provided passages do not explicitly state the **total number of parcels delivered last year**. However, they mention specific incidents (e.g., INC-20602, INC-20810) related to parcel search errors and data discrepancies but offer no direct figures."}
+{"key": "cdc0187ea2f540b2", "answer": "The configuration table in **passage [1]** does not list `hook.backoff_base_s`, so it appears this setting has not been documented or set as a default in the provided data."}
+{"key": "5364366216273db2", "answer": "Based on the provided passages, there is no explicit rule mentioned about whether drivers can bring children along in the van. However, **safety and operational guidelines** (e.g., weather/animals) suggest prioritizing driver well-being\u2014so bringing children could be discouraged unless explicitly permitted by company policy."}
+{"key": "45e80fbdf00fc244", "answer": "To book a meeting room, check your team\u2019s shared calendar or internal booking system (often linked to the on-call rotation tool) for available slots\u2014some systems auto-approve swaps if you confirm in chat."}
+{"key": "c92e449791ff7aee", "answer": "The incident **INC-29999** isn\u2019t listed among the provided passages, so no details are available from this data. However, based on similar patterns (e.g., PM-051 or RPT-8805), it likely involved a misconfigured schedule causing delayed or incorrect exports\u2014possibly due to timing errors in automated processes."}
+{"key": "c1ef6f784b275096", "answer": "The **Customer Care team\u2019s *claimsdesk*** service handles compensation for lost and damaged parcels, per [1]. However, specific details about which *insurance company* owns or operates this service are not provided in the given passages."}
+{"key": "3a5ca6e25bc638ff", "answer": "Based on **PM-051**, one export from the depot system costs as much as a normal month, implying the **handheld\u2019s operational cost** (likely tied to data/usage) scales with each unsent export. The exact price isn\u2019t specified in the provided context."}
