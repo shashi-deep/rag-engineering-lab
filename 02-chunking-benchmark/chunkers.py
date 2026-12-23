@@ -1,4 +1,4 @@
-"""Seven ways to cut the same documents. Each returns pieces: what to index and what to send."""
+"""Chunking strategies. Each returns pieces: what to index and what to send."""
 
 from __future__ import annotations
 
@@ -35,7 +35,6 @@ def paragraph_chunks(docs: Docs) -> list[Chunk]:
     """Blocks between blank lines. A heading stays with the block after it."""
     out = []
     for doc, text in docs.items():
-        start = 0
         for block in re.finditer(r"(?:^#.*\n\n)*(?:.+\n?)+", text, re.M):
             start, end = block.start(), block.start() + len(block.group().rstrip())
             out.append(Chunk(doc, start, end, text[start:end]))

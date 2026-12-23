@@ -1,4 +1,4 @@
-"""Three ways to bring an index up to date with a folder of documents."""
+"""Bring an index up to date with a folder of documents: two common scripts and a sync."""
 
 from __future__ import annotations
 

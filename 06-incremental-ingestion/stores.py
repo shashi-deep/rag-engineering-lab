@@ -1,4 +1,4 @@
-"""Two separate databases, as in most real systems: a vector store and a small manifest.
+"""Two separate databases, as in most real systems: a vector store and a manifest.
 
 They cannot share a transaction. Every call below commits on its own, so a crash can leave one of
 them ahead of the other. The sync has to cope with that.
@@ -32,7 +32,6 @@ class VectorStore:
 
     def __init__(self, path: Path, step: Step = lambda name: None):
         self.step = step
-        self.writes = 0
         self.db = sqlite3.connect(path, isolation_level=None)
         self.db.execute(
             "CREATE TABLE IF NOT EXISTS chunks "
@@ -41,7 +40,6 @@ class VectorStore:
 
     def upsert(self, row: Row) -> None:
         self.step("upsert chunk")
-        self.writes += 1
         self.db.execute(
             "INSERT OR REPLACE INTO chunks VALUES (?, ?, ?, ?, ?)",
             (row.id, row.doc, row.version, row.text, row.vector),
@@ -49,7 +47,6 @@ class VectorStore:
 
     def delete(self, chunk_id: str) -> None:
         self.step("delete chunk")
-        self.writes += 1
         self.db.execute("DELETE FROM chunks WHERE id = ?", (chunk_id,))
 
     def rows(self) -> list[Row]:

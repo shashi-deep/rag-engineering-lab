@@ -48,7 +48,7 @@ def main() -> None:
     cache = VectorCache("data/sections-768.npz")
     one, two = day_one(), day_two()
 
-    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as name:
+    with tempfile.TemporaryDirectory() as name:
         folder = Path(name)
         for title, ingest in {"position ids": by_position, "content ids": by_content}.items():
             store = VectorStore(folder / f"{ingest.__name__}.db")
@@ -58,6 +58,7 @@ def main() -> None:
             old = stale(rows, two)
             print(f"=== {title}: {len(rows)} chunks after day two, {len(old)} of them stale")
             show(rows, old, cache)
+            store.db.close()  # Windows cannot delete a file that is open
 
         print("=== sync")
         store, manifest = VectorStore(folder / "v.db"), Manifest(folder / "m.db")
@@ -75,6 +76,8 @@ def main() -> None:
         rows = live_rows(store, manifest)
         print(f"    {len(rows)} chunks, {len(stale(store.rows(), two))} stale")
         show(rows, stale(rows, two), cache)
+        store.db.close()
+        manifest.db.close()
 
 
 if __name__ == "__main__":

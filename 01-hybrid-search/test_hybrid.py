@@ -53,7 +53,9 @@ def test_ordinary_words_are_not_identifiers(query, lab):
 
 def test_an_unknown_identifier_goes_to_vector_search(lab):
     retriever, _ = lab
-    assert not retriever.known("LDG-9999")
+    query = "What does LDG-4177 mean?"  # looks like an error code, but no section contains it
+    assert IDENTIFIER.search(query)
+    assert retriever.routed(query, 5) == retriever.vector(query, 5) != retriever.bm25(query, 5)
 
 
 def test_tokenizer_keeps_identifiers_whole_and_adds_parts():
