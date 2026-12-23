@@ -1,0 +1,543 @@
+# Facts about the fictional Tarnwick parcel platform. build_corpus.py renders these into documents.
+# codes:  number | name | cause | action
+# config: key | default | meaning
+
+[gateway]
+prefix = "GTW"
+team = "Edge"
+about = "terminates public API traffic, checks API keys and applies rate limits"
+slo = "99.95 percent of requests answered without a 5xx, measured over 28 days"
+depends = "identity, flagship"
+restart = "Drain one zone at a time. A full restart drops about 90 seconds of long-poll connections."
+scale = "Scales on open connections, not CPU. Each pod holds 12,000 connections before it refuses new ones."
+failure = "Requests pile up when identity is slow, because key checks are not cached for new keys."
+first = "Turn on the flag edge-key-cache-long, which stretches the key cache from 1 minute to 30."
+quirk = "The gateway answers health checks from a separate port, so a pod can look healthy while its public listener is full."
+codes = """
+1003 | missing api key | The request had no Authorization header or the header was empty. | Ask the caller to send the key as a bearer token.
+1007 | key not active yet | The key was created less than 60 seconds ago and has not reached every zone. | Retry after one minute.
+1021 | body too large | The request body is over 6 MB. | Split the request or use the bulk upload endpoint.
+4102 | upstream refused | The service behind the route closed the connection before sending a header. | Check the target service, not the gateway.
+4120 | upstream slow | The service behind the route did not send a first byte within 25 seconds. | Look at the target service latency panel.
+5009 | route table stale | The pod has not loaded a new route table for 10 minutes. | Restart the pod and check the config watcher.
+"""
+config = """
+edge.max_body_mb | 6 | Largest request body accepted on ordinary routes
+edge.first_byte_timeout_s | 25 | Time allowed for the target service to start answering
+edge.key_cache_s | 60 | How long a verified API key is trusted without asking identity
+edge.burst_factor | 3 | Multiple of the steady rate allowed for up to 10 seconds
+edge.log_sample_rate | 0.05 | Share of successful requests written to the access log
+"""
+
+[rateshop]
+prefix = "RTS"
+team = "Pricing"
+about = "collects delivery quotes from carriers and returns the cheapest valid one"
+slo = "95 percent of quotes returned within 800 milliseconds"
+depends = "addressbook, flagship"
+restart = "Safe at any time. Quotes are recalculated and nothing is written to disk."
+scale = "Limited by the slowest carrier, so adding pods rarely helps. Lower the carrier timeout instead."
+failure = "One carrier answers slowly and every quote waits for it."
+first = "Put the slow carrier on the bench list with the command rateshop bench CARRIER, which skips it for 20 minutes."
+quirk = "Quotes are held for 15 minutes. After that the price can change even if nothing else did."
+codes = """
+2001 | no carrier covers route | Every carrier declined the origin and destination pair. | Check the postcode and the weight, then look at the carrier coverage table.
+2014 | quote expired | The label was requested more than 15 minutes after the quote. | Ask for a new quote.
+2033 | weight above limit | The parcel is heavier than 31.5 kg. | Send it through the freight product.
+2041 | currency not offered | The carrier does not sell in the requested currency. | Quote in the carrier's home currency and convert.
+4102 | carrier declined | The carrier answered with a business refusal, such as an embargo. | Read the carrier reason field. Do not retry.
+4120 | carrier timed out | The carrier did not answer within its own time budget. | The quote is built without that carrier.
+"""
+config = """
+quote.ttl_minutes | 15 | How long a quoted price is honoured
+quote.carrier_timeout_ms | 450 | Time allowed for each carrier to answer
+quote.max_weight_kg | 31.5 | Heaviest parcel that can be quoted as a parcel
+quote.bench_minutes | 20 | How long a benched carrier is skipped
+quote.min_carriers | 2 | Fewest carrier answers needed before returning early
+"""
+
+[labelpress]
+prefix = "LBP"
+team = "Fulfilment"
+about = "renders shipping labels and sends them to printers in depots and shops"
+slo = "99 percent of labels rendered within 2 seconds"
+depends = "rateshop, addressbook, depotsync"
+restart = "Safe. Half-rendered labels are discarded and rendered again from the parcel record."
+scale = "CPU bound. Rendering one label takes about 70 milliseconds of a core."
+failure = "Printers go quiet after a network change at a depot, because they keep an old address."
+first = "Send the printer the command labelpress wake PRINTER, which makes it look up its address again."
+quirk = "Thermal printers silently ignore labels wider than 104 mm. No error reaches the service."
+codes = """
+3002 | template missing | No template exists for the carrier and label size. | Upload one with the template tool or pick another size.
+3010 | barcode checksum wrong | The tracking number fails its check digit. | The number was typed by hand somewhere. Generate it again.
+3016 | printer offline | The printer has not polled for 5 minutes. | Check power and network at the depot.
+3040 | reprint limit reached | The same label was printed 4 times. | A supervisor must approve another copy.
+4102 | render refused | The parcel record lacks a field that the template needs. | The message lists the field. Fill it in and retry.
+4120 | render slow | Rendering took more than 10 seconds. | Usually a large customs attachment. Render the label without it.
+"""
+config = """
+label.max_reprints | 4 | Copies allowed before a supervisor must approve
+label.width_mm | 100 | Default label width
+label.printer_poll_s | 15 | How often a printer asks for work
+label.keep_rendered_h | 72 | How long rendered files stay in storage
+label.dpi | 203 | Print resolution for thermal printers
+"""
+
+[tracker]
+prefix = "TRK"
+team = "Visibility"
+about = "takes in scan events from carriers and depots and builds the parcel timeline"
+slo = "95 percent of scans visible to customers within 60 seconds"
+depends = "bus, depotsync"
+restart = "Safe, but each consumer re-reads the last 5 minutes. Expect a short burst of duplicate scans, which are dropped."
+scale = "One consumer per bus partition. There are 48 partitions, so more than 48 pods sit idle."
+failure = "Lag grows when one carrier sends a day of scans in one file."
+first = "Move that carrier to the slow lane with tracker lane CARRIER slow, so that other carriers keep flowing."
+quirk = "Scan times are taken from the scanner clock. A scanner with a wrong clock can place a delivery before its collection."
+codes = """
+1101 | unknown parcel | A scan arrived for a number that was never issued. | Held for 48 hours in case the parcel record arrives late, then dropped.
+1108 | scan out of order | A scan is older than one already shown. | It is stored and the timeline is sorted again. No action needed.
+1115 | duplicate scan | The same scan was received twice. | Dropped. Alert only if the share is above 20 percent.
+1130 | carrier file unreadable | The nightly file from a carrier failed to parse. | Ask the carrier to send it again and attach the first bad line.
+4102 | consumer evicted | The consumer took too long and the bus gave its partition away. | Lower tracker.batch_size.
+4120 | timeline write slow | Writing the timeline took more than 3 seconds. | Check for a hot parcel with thousands of scans.
+"""
+config = """
+tracker.batch_size | 500 | Scans handled in one go by a consumer
+tracker.orphan_hold_h | 48 | How long a scan for an unknown parcel is held
+tracker.reread_minutes | 5 | Overlap read again after a restart
+tracker.max_clock_skew_min | 10 | Largest accepted gap between scanner time and server time
+tracker.slow_lane_share | 0.1 | Part of capacity kept for the slow lane
+"""
+
+[ledger]
+prefix = "LDG"
+team = "Money Movement"
+about = "records every charge, refund and adjustment as double-entry journals"
+slo = "No unbalanced journal ever, and 99.9 percent of postings within 1 second"
+depends = "bus, vault"
+restart = "Allowed only between closing runs. Never restart from 23:30 to 00:45 UTC while the day is being closed."
+scale = "Single writer per currency. Do not add writers. Add a currency shard instead."
+failure = "Posting stops for a currency because one malformed journal blocks the queue."
+first = "Park the journal with ledger park JOURNAL_ID. The rest of the queue continues and Finance reviews it in the morning."
+quirk = "The ledger never updates a row. A mistake is fixed by posting a reversing journal the same day."
+codes = """
+4100 | period closed | The journal is dated in a month that Finance has closed. | Post it with today's date and quote the original month in the note.
+4102 | journal not balanced | Debits and credits in the journal differ. | Nothing was written. Fix the producer and send it again.
+4105 | duplicate journal | A journal with the same idempotency key exists already. | Treat it as success.
+4120 | unknown account | The journal names an account that is not in the chart of accounts. | Finance must open the account first.
+4133 | currency mismatch | The two sides of the journal are in different currencies. | Post through the exchange account.
+4190 | close already running | A second closing run was started for the same day. | Wait for the first one. Do not kill it.
+"""
+config = """
+ledger.close_start_utc | 23:30 | When the daily close begins
+ledger.max_lines | 400 | Most lines allowed in one journal
+ledger.idempotency_days | 35 | How long idempotency keys are remembered
+ledger.fx_account | 7990 | Account used for exchange differences
+ledger.park_limit | 25 | Parked journals allowed before posting stops for everyone
+"""
+
+[payout]
+prefix = "PYO"
+team = "Money Movement"
+about = "pays carriers what they are owed, in weekly runs"
+slo = "Every weekly run finishes before 14:00 UTC on Tuesday"
+depends = "ledger, vault"
+restart = "Safe between runs. During a run, use payout pause first, or the bank file is written twice."
+scale = "Not a scaling problem. A run touches about 140 carriers."
+failure = "The bank rejects the file because a carrier changed its account details."
+first = "Hold that carrier with payout hold CARRIER and send the file again without it."
+quirk = "Runs above 250,000 euros need a second approver. The approval lapses after 4 hours."
+codes = """
+5101 | second approval missing | The run total is above the approval limit and only one person has approved. | Ask a second approver from Finance.
+5104 | approval lapsed | More than 4 hours passed between the second approval and the send. | Both approvers must approve again.
+5110 | bank file rejected | The bank refused the file as a whole. | The reason is in the bank reply. Fix it and send a new file with a new sequence number.
+5118 | carrier on hold | The carrier was held by Finance. | Leave it out. It joins the next run once the hold is lifted.
+4102 | statement mismatch | The carrier invoice and our own total differ by more than 0.5 percent. | Open a dispute with the carrier. Do not pay.
+4120 | negative balance | Refunds were larger than charges, so the carrier owes us money. | The amount is carried into next week.
+"""
+config = """
+payout.approval_limit_eur | 250000 | Run total above which a second approver is needed
+payout.approval_hours | 4 | How long an approval stays valid
+payout.tolerance_pct | 0.5 | Largest accepted gap between carrier invoice and our total
+payout.run_day | tuesday | Day of the weekly run
+payout.min_amount_eur | 20 | Amounts below this wait for the next run
+"""
+
+[notifier]
+prefix = "NTF"
+team = "Messaging"
+about = "sends email, text messages and app notifications to people waiting for a parcel"
+slo = "98 percent of messages handed to the provider within 30 seconds"
+depends = "bus, flagship"
+restart = "Safe. Unsent messages stay on the bus."
+scale = "Limited by the text message provider at 80 messages a second for our account."
+failure = "The text provider slows down and messages arrive hours late, when they are no longer useful."
+first = "Set notifier.max_age_minutes to 30 so that stale messages are thrown away and not sent at night."
+quirk = "People who reply STOP are blocked for text messages but still get email."
+codes = """
+6001 | address bounced | The email provider reported a permanent failure. | The address is blocked after 3 bounces.
+6004 | number opted out | The person replied STOP. | Do not override this. It is a legal requirement.
+6012 | template variable missing | The message template needs a value that the event did not carry. | The message is dropped. Fix the producer.
+6020 | quiet hours | The message was due between 21:00 and 08:00 in the recipient's time zone. | It is sent at 08:00.
+4102 | provider refused | The provider rejected our credentials or our account. | Check the secret and the account balance.
+4120 | provider slow | The provider took more than 8 seconds to accept a message. | Watch the queue. Switch to the second provider if it lasts 15 minutes.
+"""
+config = """
+notifier.max_age_minutes | 240 | Messages older than this are thrown away
+notifier.bounce_limit | 3 | Permanent failures before an email address is blocked
+notifier.quiet_start | 21:00 | Start of the quiet period in the recipient's time zone
+notifier.sms_per_second | 80 | Text messages sent per second
+notifier.second_provider_after_min | 15 | How long the first provider may be slow before switching
+"""
+
+[hookrelay]
+prefix = "HKR"
+team = "Integrations"
+about = "delivers webhooks to customer systems and retries failed deliveries"
+slo = "99 percent of first delivery attempts within 10 seconds of the event"
+depends = "bus, vault"
+restart = "Safe. Attempts in flight are repeated, so customers can see a duplicate."
+scale = "Scales on queue age. One slow customer can only use 5 percent of the workers."
+failure = "A large customer returns errors and the retry queue fills up."
+first = "Trip the breaker for that customer with hookrelay trip CUSTOMER. Events are kept and sent when it is closed again."
+quirk = "The signature covers the raw body. Customers who parse and re-serialise the JSON first will see it fail."
+codes = """
+7001 | endpoint gone | The customer endpoint returned 410. | The subscription is switched off. Tell the customer.
+7005 | signature secret missing | No signing secret exists for the subscription. | Create one in the portal. Nothing is sent without a signature.
+7011 | retries exhausted | All 12 attempts failed over 24 hours. | The event goes to the dead letter list, where it is kept for 14 days.
+7018 | redirect not followed | The endpoint answered with a redirect. | Redirects are never followed. The customer must register the final address.
+4102 | endpoint refused | The customer endpoint closed the connection. | Normal retry applies.
+4120 | endpoint slow | The customer endpoint did not answer within 8 seconds. | Counts as a failure and is retried.
+"""
+config = """
+replay.max_inflight | 64 | Replayed events allowed at the same time for one customer
+hook.max_attempts | 12 | Delivery attempts before giving up
+hook.timeout_s | 8 | Time allowed for the customer endpoint to answer
+hook.dead_letter_days | 14 | How long failed events are kept
+hook.worker_share | 0.05 | Largest part of the workers one customer can use
+"""
+
+[identity]
+prefix = "IDN"
+team = "Access"
+about = "signs people in, issues tokens and checks API keys"
+slo = "99.99 percent of token checks answered"
+depends = "vault"
+restart = "One pod at a time, with 60 seconds between pods. Sessions survive because they are kept in the database."
+scale = "Token checks are cheap. Password checks are not: each one uses about 250 milliseconds of a core on purpose."
+failure = "A burst of password logins uses all the CPU and token checks slow down with it."
+first = "Shift password logins to their own pool with the flag identity-split-login."
+quirk = "Tokens last 20 minutes. Removing someone's access takes effect only when the current token runs out, unless you also revoke it."
+codes = """
+8001 | token expired | The token is older than 20 minutes. | The client should refresh it. Not an error on our side.
+8006 | token from the future | The token start time is later than the server clock. | Check the clock on the machine that issued it.
+8013 | account locked | Ten wrong passwords in 15 minutes. | It unlocks by itself after 30 minutes.
+8022 | second factor required | The role needs a hardware key and none was presented. | Enrol a key. Codes by text message are not accepted for this role.
+4102 | grant refused | The account exists but has no role on the tenant. | Ask the tenant owner to add one.
+4120 | directory slow | The company directory took more than 5 seconds. | Sign-in continues with cached groups for up to 12 hours.
+"""
+config = """
+identity.token_minutes | 20 | Lifetime of an access token
+identity.lock_after | 10 | Wrong passwords before an account is locked
+identity.lock_minutes | 30 | How long an account stays locked
+identity.clock_leeway_s | 5 | Clock difference accepted when checking a token
+identity.group_cache_h | 12 | How long directory groups are trusted when the directory is down
+"""
+
+[addressbook]
+prefix = "ADB"
+team = "Pricing"
+about = "checks and corrects postal addresses before a label is printed"
+slo = "99 percent of checks within 300 milliseconds"
+depends = "none"
+restart = "Slow to start. Each pod loads 9 GB of postcode data and needs about 4 minutes before it is ready."
+scale = "Memory bound. Add pods early in the morning, because they take minutes to load."
+failure = "New pods are killed during loading because the memory limit is too low for a new data release."
+first = "Raise the memory limit to 14 GB and pin the data release with addressbook pin RELEASE."
+quirk = "Flats and units are never corrected automatically. A wrong flat number is passed through as the customer typed it."
+codes = """
+9001 | postcode unknown | The postcode is not in the current data release. | New housing estates can take a quarter to appear. Accept it by hand.
+9004 | ambiguous street | Several streets match. | The caller must show the choices to the user.
+9010 | point delivery only | The address is a parcel locker and the service needs a signature. | Pick another service.
+9017 | data release too old | The loaded postcode data is more than 100 days old. | Run the data refresh job.
+4102 | lookup refused | The caller has no quota left for today. | Quotas reset at midnight UTC.
+4120 | lookup slow | The check took more than 2 seconds. | The label is printed with the address as typed.
+"""
+config = """
+address.max_data_age_days | 100 | Oldest postcode data allowed
+address.min_match_score | 0.82 | Score needed to correct an address without asking
+address.daily_quota | 200000 | Checks allowed per caller per day
+address.memory_limit_gb | 12 | Memory limit for a pod
+address.fallback_ms | 2000 | Time after which the typed address is used as it is
+"""
+
+[customs]
+prefix = "CUS"
+team = "Cross Border"
+about = "prepares customs declarations for parcels that leave the customs union"
+slo = "99 percent of declarations filed at least 2 hours before the vehicle leaves"
+depends = "addressbook, vault"
+restart = "Safe. Filing is idempotent for the same parcel and version."
+scale = "Limited by the government gateway, which allows 10 open connections."
+failure = "The government gateway has planned downtime that is announced only by email."
+first = "Switch to paper mode with customs paper on. Depots then print three copies of the form."
+quirk = "The declared value must include the delivery price. Leaving it out is the most common reason for a fine."
+codes = """
+3301 | commodity code invalid | The goods code is not in this year's tariff. | Codes change every January. Search the new tariff for the replacement.
+3307 | value missing delivery price | The declared value equals the goods value exactly. | Add the delivery price and file again.
+3312 | sender not registered | The sender has no import and export number. | The sender must apply for one. It takes about 3 working days.
+3320 | declaration superseded | A newer version of the declaration exists. | Use the newer one. Nothing to do.
+4102 | declaration refused | The authority rejected the declaration. | Read the reason code from the authority. Parcels wait in the bonded cage.
+4120 | authority slow | No answer from the authority within 15 minutes. | Do not file again. A second filing is treated as a new declaration.
+"""
+config = """
+customs.gateway_connections | 10 | Open connections allowed to the government gateway
+customs.answer_wait_minutes | 15 | How long to wait for the authority before alerting
+customs.paper_copies | 3 | Copies printed in paper mode
+customs.file_before_hours | 2 | Target time between filing and departure
+customs.tariff_year | 2026 | Tariff in use
+"""
+
+[routeplan]
+prefix = "RTP"
+team = "Last Mile"
+about = "builds the driving order for each delivery van every morning"
+slo = "All routes ready by 05:30 local time at each depot"
+depends = "addressbook, depotsync"
+restart = "Do not restart between 03:00 and 05:30 local time. A restart throws away the search so far."
+scale = "Each depot is solved on one machine. A depot above 220 vans must be split in two."
+failure = "The solver does not finish because someone added too many fixed time windows."
+first = "Release the soft windows with routeplan relax DEPOT. Promised one-hour slots are kept."
+quirk = "Drivers may change the order of stops. The service learns the change after three identical days."
+codes = """
+2202 | no feasible route | The fixed time windows cannot all be met. | Release soft windows or add a van.
+2205 | van over capacity | The parcels do not fit by volume. | The smallest parcels are moved to the next van.
+2210 | depot too large | More than 220 vans in one plan. | Split the depot.
+2218 | road closed | A road on the route is reported closed. | The route is rebuilt for that van only.
+4102 | plan refused | The depot manager rejected the plan. | Yesterday's order is used with today's stops.
+4120 | solver out of time | The search hit its 40 minute limit. | The best plan so far is used. Quality is usually within 3 percent.
+"""
+config = """
+route.solver_minutes | 40 | Time limit for one depot
+route.max_vans | 220 | Most vans in one plan
+route.learn_after_days | 3 | Identical driver changes needed before the plan adopts them
+route.break_minutes | 45 | Driver break placed after 4.5 hours of driving
+route.window_slack_min | 10 | Lateness accepted on soft time windows
+"""
+
+[depotsync]
+prefix = "DPS"
+team = "Last Mile"
+about = "copies parcels and scans between depot handhelds and the platform"
+slo = "Handhelds no more than 5 minutes behind while the depot is online"
+depends = "bus, identity"
+restart = "Safe. Handhelds keep 24 hours of work on the device."
+scale = "Sized by depots, not parcels. One pod serves 30 depots."
+failure = "A depot loses its line and handhelds fall behind."
+first = "Ask the depot to plug in the mobile router from the red cabinet. It has enough data for two days."
+quirk = "If two handhelds edit the same parcel offline, the later scan wins, and the earlier one is kept in the audit trail."
+codes = """
+1401 | handheld too old | The app version is more than 2 releases behind. | Update the device before it can sync.
+1406 | device not enrolled | The handheld is not in the device list. | Enrol it with the depot code.
+1412 | storage full | The handheld holds more than 24 hours of unsent work. | Bring it to the depot network now or work is lost.
+1420 | clock wrong | The handheld clock is more than 10 minutes off. | Turn on network time.
+4102 | sync refused | The depot certificate has expired or was revoked. | Issue a new certificate from the vault.
+4120 | sync slow | A sync took more than 60 seconds. | Usually photos. Set the photo quality to low.
+"""
+config = """
+depot.sync_interval_s | 30 | How often a handheld syncs
+depot.offline_hours | 24 | Work a handheld can hold without a connection
+depot.photo_quality | medium | Quality of proof of delivery photos
+depot.min_app_age_releases | 2 | How many releases behind a handheld may be
+depot.cert_days | 90 | Lifetime of a depot certificate
+"""
+
+[claimsdesk]
+prefix = "CLM"
+team = "Customer Care"
+about = "handles compensation for lost and damaged parcels"
+slo = "90 percent of claims decided within 5 working days"
+depends = "tracker, ledger"
+restart = "Safe. Work in progress is saved every 10 seconds."
+scale = "People are the limit here, not machines."
+failure = "Claims pile up after a depot incident because each one asks for the same evidence."
+first = "Open a group claim with claimsdesk group INCIDENT. Evidence is then shared between all claims in it."
+quirk = "A parcel counts as lost after 10 days without a scan inside the country and 25 days abroad."
+codes = """
+6601 | claim too late | More than 60 days since the promised delivery date. | Refuse it politely. Only a team lead can make an exception.
+6604 | photo needed | A damage claim has no photo of the packaging. | Ask for one. The claim is closed after 14 days without it.
+6610 | value above cover | The claimed value is higher than the insured value. | Pay up to the insured value.
+6619 | parcel still moving | A scan arrived after the claim was opened. | Pause the claim for 5 days.
+4102 | payment refused | The ledger did not accept the compensation. | Look at the ledger code in the details.
+4120 | review overdue | Nobody has looked at the claim for 5 working days. | It moves to the team lead's list.
+"""
+config = """
+claims.window_days | 60 | Days after the promised date in which a claim can be opened
+claims.lost_after_days | 10 | Days without a scan before a domestic parcel counts as lost
+claims.lost_after_days_abroad | 25 | Days without a scan before a parcel abroad counts as lost
+claims.auto_pay_eur | 40 | Claims up to this amount are paid without review
+claims.photo_wait_days | 14 | Days to wait for a photo before closing a damage claim
+"""
+
+[parcelsearch]
+prefix = "SRC"
+team = "Visibility"
+about = "lets support staff and customers find a parcel by number, name or address"
+slo = "99 percent of searches within 500 milliseconds"
+depends = "tracker"
+restart = "One node at a time. Wait for green before the next one."
+scale = "Add replicas for more searches and shards for more parcels. Shards cannot be changed without a rebuild."
+failure = "New parcels cannot be found because the indexer has stopped quietly."
+first = "Compare the newest parcel in the index with the newest in the tracker using parcelsearch freshness."
+quirk = "Names are matched by sound as well as spelling, so a search for Meyer also finds Maier."
+codes = """
+7701 | query too broad | The search would match more than 10,000 parcels. | Ask for a postcode or a date.
+7706 | index behind | The index is more than 5 minutes behind the tracker. | Check the indexer, then read the freshness panel.
+7712 | field not searchable | The field is stored but not indexed. | Phone numbers are left out on purpose.
+7720 | shard missing | A shard has no live copy. | Restore it from the nightly snapshot.
+4102 | search refused | The user may not see parcels of this tenant. | Working as intended.
+4120 | search slow | The search took more than 5 seconds and was cut off. | Results may be partial.
+"""
+config = """
+search.max_hits | 10000 | Largest result set before a search is refused
+search.freshness_alert_min | 5 | Index delay that raises an alert
+search.shards | 24 | Number of shards
+search.phonetic_names | true | Match names by sound
+search.timeout_ms | 5000 | Time after which a search is cut off
+"""
+
+[reports]
+prefix = "RPT"
+team = "Insights"
+about = "builds scheduled reports and large exports for customers"
+slo = "95 percent of scheduled reports delivered by 07:00 in the customer's time zone"
+depends = "warehouse, notifier"
+restart = "Wait for the current export to finish, or it starts again from zero."
+scale = "Runs at most 6 exports at once. More than that slows the warehouse for everybody."
+failure = "One customer asks for five years of data and holds a slot for hours."
+first = "Move it to the night queue with reports defer EXPORT."
+quirk = "Download links stop working after 7 days, even though the file is kept for 30."
+codes = """
+8801 | export too large | The export would be above 20 million rows. | Split it by month.
+8805 | link expired | The download link is older than 7 days. | Create a new link. The file is still there for 30 days.
+8811 | schedule paused | The report failed 5 times in a row and was paused. | Fix the filter and switch it on again.
+8816 | column removed | The report uses a column that no longer exists. | The release notes name the replacement.
+4102 | warehouse refused | The query was stopped by the cost guard. | Add a date filter.
+4120 | warehouse slow | The query ran for more than 30 minutes. | It is moved to the night queue.
+"""
+config = """
+reports.max_parallel | 6 | Exports that can run at the same time
+reports.link_days | 7 | Lifetime of a download link
+reports.file_days | 30 | How long the export file is kept
+reports.max_rows | 20000000 | Largest export in rows
+reports.pause_after_failures | 5 | Failures in a row before a schedule is paused
+"""
+
+[warehouse]
+prefix = "WHL"
+team = "Insights"
+about = "loads platform data into the analytics warehouse every hour"
+slo = "Data no more than 90 minutes old during office hours"
+depends = "bus, ledger"
+restart = "Safe. Each hourly load replaces its own partition."
+scale = "Pay per query. The cost guard stops any query that would read more than 2 TB."
+failure = "A producer renames a column and the load fails for every table after it."
+first = "Skip the broken table with warehouse skip TABLE. The other tables load and the skipped one catches up later."
+quirk = "Money columns are stored in minor units, so 1050 means 10.50."
+codes = """
+9901 | schema changed | A column was renamed or changed type. | Add the mapping, then load the missed hours.
+9904 | partition late | An hourly partition did not arrive within 90 minutes. | Look at the bus lag first.
+9909 | cost guard | The query would read more than 2 TB. | Filter on the partition column.
+9915 | row count off | The load has 2 percent fewer rows than the source. | The old partition stays in place until it is resolved.
+4102 | load refused | The service account lost its role. | Access reviews remove unused roles each quarter. Ask for it again.
+4120 | load slow | An hourly load took more than 45 minutes. | Check for a full reload that somebody started by hand.
+"""
+config = """
+warehouse.max_scan_tb | 2 | Data one query may read
+warehouse.load_every_min | 60 | Time between loads
+warehouse.row_gap_pct | 2 | Missing rows tolerated before a load is rejected
+warehouse.keep_raw_days | 400 | How long raw events are kept
+warehouse.office_hours | 07:00-19:00 | When the freshness target applies
+"""
+
+[flagship]
+prefix = "FLG"
+team = "Developer Platform"
+about = "serves feature flags to every service"
+slo = "99.99 percent of flag reads answered from local memory"
+depends = "none"
+restart = "Safe. Services keep the last flags they saw for as long as they run."
+scale = "Reads never reach the server. Only changes do."
+failure = "A flag change does not reach some pods because their stream has dropped."
+first = "Look for pods with an old flag version using flagship versions, then restart those pods only."
+quirk = "A flag with no owner is deleted after 120 days without a change."
+codes = """
+1201 | flag unknown | The code asks for a flag that does not exist. | The default in the code is used. Create the flag or remove the call.
+1204 | flag stale | A pod has flags older than 10 minutes. | Restart that pod.
+1209 | rollout too fast | The change would move more than 25 percent of tenants in one step. | Split it into smaller steps or ask the release captain.
+1215 | owner missing | The flag has no owner. | Set one before the cleanup job deletes it.
+4102 | change refused | Changes are blocked during a freeze. | Ask the release captain for an exception.
+4120 | stream slow | The change stream is more than 60 seconds behind. | Pods still work with the old values.
+"""
+config = """
+flags.max_step_pct | 25 | Largest part of tenants moved in one step
+flags.stale_minutes | 10 | Age at which a pod reports old flags
+flags.unowned_days | 120 | Days before a flag without an owner is deleted
+flags.stream_alert_s | 60 | Delay of the change stream that raises an alert
+flags.audit_days | 730 | How long flag changes are kept in the audit log
+"""
+
+[vault]
+prefix = "VLK"
+team = "Access"
+about = "stores secrets and issues short-lived certificates"
+slo = "99.99 percent of secret reads answered"
+depends = "none"
+restart = "Needs three of five key holders to unseal it afterwards. Never restart it alone."
+scale = "One active node and two standbys. Reads can go to a standby."
+failure = "The vault seals itself after a host reboot and every service that starts afterwards fails."
+first = "Page the key holders with vault summon. Three of them must each enter their part."
+quirk = "Running services keep working while the vault is sealed. Only new pods and renewals fail."
+codes = """
+5501 | sealed | The vault restarted and waits for its keys. | Three of five key holders must unseal it.
+5504 | lease expired | A short-lived credential was not renewed in time. | Restart the pod so that it asks for a new one.
+5509 | path not allowed | The service asked for a secret outside its own path. | Request access. Do not copy the secret.
+5516 | certificate about to lapse | A certificate has less than 14 days left. | Renewal is automatic for services and manual for depots.
+4102 | read refused | The service token is not valid any more. | Restart the pod to log in again.
+4120 | storage slow | A write took more than 2 seconds. | Check the disk of the active node.
+"""
+config = """
+vault.lease_hours | 6 | Lifetime of a database credential
+vault.cert_warn_days | 14 | Days before expiry at which a warning is sent
+vault.key_shares | 5 | Number of key holders
+vault.key_threshold | 3 | Key holders needed to unseal
+vault.audit_sink | 2 | Audit logs that must accept a write before a read is answered
+"""
+
+[bus]
+prefix = "BUS"
+team = "Developer Platform"
+about = "moves events between services"
+slo = "99.9 percent of events delivered within 2 seconds"
+depends = "none"
+restart = "One broker at a time. Wait until no partition is short of copies."
+scale = "Partitions can be added but never removed, and adding them breaks the order of events for a key."
+failure = "A disk fills up because one topic keeps data for too long."
+first = "Shorten that topic with bus trim TOPIC HOURS. Do not delete files by hand."
+quirk = "Events above 900 KB are refused. Store the body elsewhere and send a pointer."
+codes = """
+2701 | event too large | The event is above 900 KB. | Send a pointer to the body.
+2704 | topic unknown | The topic does not exist. Topics are never created by accident. | Add it to the topic list and get a review.
+2709 | too few copies | Fewer than two copies of a partition are in sync. | Writes stop on purpose. Bring the broker back.
+2715 | schema not compatible | The new event schema breaks existing readers. | Add fields, do not rename them.
+4102 | write refused | The producer may not write to this topic. | Ask the topic owner.
+4120 | write slow | A write took more than 500 milliseconds. | Look for a broker with a busy disk.
+"""
+config = """
+bus.max_event_kb | 900 | Largest event accepted
+bus.keep_hours | 168 | How long events are kept by default
+bus.min_in_sync | 2 | Copies that must confirm a write
+bus.max_partitions | 96 | Most partitions for one topic
+bus.disk_alert_pct | 75 | Disk use that raises an alert
+"""

@@ -1,0 +1,221 @@
+# type | document | question | evidence
+# identifier: the question contains an exact code, key, ticket or version
+identifier | services/ledger | What does LDG-4102 mean? | @LDG-4102
+identifier | services/ledger | LDG-4120 | @LDG-4120
+identifier | services/ledger | How do I handle LDG-4190? | @LDG-4190
+identifier | services/hookrelay | HKR-4120 what should I do | @HKR-4120
+identifier | services/hookrelay | Meaning of HKR-7011 | @HKR-7011
+identifier | services/hookrelay | What does HKR-7018 stand for? | @HKR-7018
+identifier | services/gateway | GTW-4102 vs the service behind it, where do I look? | @GTW-4102
+identifier | services/gateway | We get GTW-5009 on one pod | @GTW-5009
+identifier | services/gateway | GTW-1007 | @GTW-1007
+identifier | services/rateshop | RTS-2041 fix | @RTS-2041
+identifier | services/rateshop | Should I retry after RTS-4102? | @RTS-4102
+identifier | services/labelpress | LBP-3040 meaning | @LBP-3040
+identifier | services/labelpress | What causes LBP-4120? | @LBP-4120
+identifier | services/tracker | TRK-1101 | @TRK-1101
+identifier | services/tracker | What to do about TRK-4102 | @TRK-4102
+identifier | services/payout | PYO-5104 | @PYO-5104
+identifier | services/payout | The run stopped with PYO-5110 | @PYO-5110
+identifier | services/payout | Explain PYO-4120 | @PYO-4120
+identifier | services/notifier | NTF-6012 in the logs | @NTF-6012
+identifier | services/notifier | What is NTF-6020? | @NTF-6020
+identifier | services/identity | IDN-8006 | @IDN-8006
+identifier | services/identity | User sees IDN-4102 | @IDN-4102
+identifier | services/addressbook | ADB-9017 how to clear | @ADB-9017
+identifier | services/customs | CUS-3320, do I need to act? | @CUS-3320
+identifier | services/customs | CUS-4120 can I file again? | @CUS-4120
+identifier | services/routeplan | RTP-4120 | @RTP-4120
+identifier | services/depotsync | DPS-1412 on a handheld | @DPS-1412
+identifier | services/depotsync | What does DPS-4102 mean? | @DPS-4102
+identifier | services/claimsdesk | CLM-6619 | @CLM-6619
+identifier | services/parcelsearch | SRC-7712 reason | @SRC-7712
+identifier | services/reports | RPT-8816 | @RPT-8816
+identifier | services/warehouse | WHL-9915 what happens to the old data | @WHL-9915
+identifier | services/flagship | FLG-1209 | @FLG-1209
+identifier | services/vault | VLK-5504 | @VLK-5504
+identifier | services/bus | BUS-2709 | @BUS-2709
+identifier | services/bus | What does BUS-2715 want from me? | @BUS-2715
+identifier | services/hookrelay | replay.max_inflight default | @replay.max_inflight
+identifier | services/hookrelay | What is hook.dead_letter_days set to? | @hook.dead_letter_days
+identifier | services/gateway | edge.burst_factor | @edge.burst_factor
+identifier | services/gateway | What does edge.log_sample_rate control? | @edge.log_sample_rate
+identifier | services/ledger | ledger.park_limit default value | @ledger.park_limit
+identifier | services/ledger | ledger.fx_account | @ledger.fx_account
+identifier | services/tracker | tracker.slow_lane_share | @tracker.slow_lane_share
+identifier | services/identity | identity.clock_leeway_s value | @identity.clock_leeway_s
+identifier | services/addressbook | address.min_match_score | @address.min_match_score
+identifier | services/claimsdesk | claims.auto_pay_eur default | @claims.auto_pay_eur
+identifier | services/vault | What is vault.audit_sink? | @vault.audit_sink
+identifier | services/bus | bus.max_partitions | @bus.max_partitions
+identifier | services/flagship | flags.audit_days | @flags.audit_days
+identifier | services/routeplan | route.window_slack_min meaning | @route.window_slack_min
+identifier | incidents/2026-04 | What happened in INC-20453? | @INC-20453
+identifier | incidents/2026-04 | INC-20457 resolution | @INC-20457
+identifier | incidents/2026-05 | How was INC-20607 solved? | @INC-20607
+identifier | incidents/2026-07 | INC-20908 | @INC-20908
+identifier | incidents/2026-11 | How long did INC-21506 last? | @INC-21506
+identifier | incidents/2026-02 | INC-20158 | @INC-20158
+identifier | releases/2026-q1 | What changed in labelpress 2.24.0? | @labelpress 2.24.0
+identifier | releases/2026-q3 | tracker 4.18.1 release notes | @tracker 4.18.1
+identifier | releases/2026-q4 | addressbook 5.7.1 | @addressbook 5.7.1
+identifier | releases/2026-q2 | When did gateway 3.7.1 come out? | @gateway 3.7.1
+# paraphrase: everyday wording, little overlap with the text
+paraphrase | handbook/pm-031-duplicate-refunds | Did we ask people to give back money we sent by accident? | We did not ask shoppers ... could keep it.
+paraphrase | handbook/pm-031-duplicate-refunds | Why did nobody get an alarm when shoppers were paid double? | The ledger alert looks for journals ... four days away.
+paraphrase | handbook/pm-034-webhook-storm | How do we go easy on a client whose servers have just come back to life? | A recovering customer gets a slow start ... answers are good.
+paraphrase | handbook/pm-034-webhook-storm | Why did all the resent messages arrive in one big wave? | Every retry was planned ... no random spread.
+paraphrase | handbook/pm-036-wrong-depot-labels | Why could the helpdesk not make the misprint happen again? | Support staff could not reproduce ... with the new table.
+paraphrase | handbook/pm-036-wrong-depot-labels | We are shutting a building. Who deals with boxes that still turn up there? | keep one person in the old building ... arrive there.
+paraphrase | handbook/pm-039-depot-certificates | Who got the expiry notices that no one read? | It went to a mailbox ... unread.
+paraphrase | handbook/pm-039-depot-certificates | How do we stop dozens of sites from running out of valid credentials in the same week? | Issue dates are spread ... share a week.
+paraphrase | handbook/pm-042-peak-day-lag | What quick trick got us caught up on Black Friday week? | Turning off the estimate ... missing estimates.
+paraphrase | handbook/pm-042-peak-day-lag | Why did throwing more machines at the backlog make no difference? | The team added pods until ... out loud.
+paraphrase | handbook/pm-045-clock-drift-login | Who worked out why people were locked out? | The answer came from a support agent ... own screen.
+paraphrase | handbook/pm-045-clock-drift-login | What stops a machine with the wrong time from joining the login pool now? | A pod now refuses to start ... two seconds.
+paraphrase | handbook/pm-047-missing-from-search | Everything looked green while lookups were broken. What were we measuring wrongly? | We measured whether the indexer ... made progress.
+paraphrase | handbook/pm-047-missing-from-search | What is the longest name somebody can have on a shipment? | Names are cut at 200 characters
+paraphrase | handbook/pm-051-export-bill | How would we notice within a day that spending has shot up? | Spending is compared with the same weekday ... before lunch.
+paraphrase | handbook/pm-053-cut-customs-forms | What does the software do now if the text is too long for the page? | The renderer now fails when any text does not fit.
+paraphrase | handbook/pm-053-cut-customs-forms | How much were we punished for incomplete border paperwork? | The authority fined us 4,600 euros.
+paraphrase | handbook/pm-056-flag-to-everyone | Why did it take so long to switch off the broken page? | The flag was turned off after 50 ... called new-form.
+paraphrase | handbook/adr-07-outbox | What if the process crashes after saving but before telling the others? | When the process dies between the two steps ... in one quarter.
+paraphrase | handbook/adr-07-outbox | Why not just tail the transaction log for change capture? | We looked at reading the database log ... hand out.
+paraphrase | handbook/adr-11-monthly-partitions | How do we get rid of ancient rows without a slow nightly purge? | Old months are detached and dropped, which takes seconds.
+paraphrase | handbook/adr-12-own-bus | Why don't we rent a hosted messaging product from a vendor? | A managed service was cheaper ... in their contracts.
+paraphrase | handbook/adr-15-idempotency-keys | An app resends a payment because the train went into a tunnel. How do we avoid charging twice? | Any request that moves money ... get the stored answer.
+paraphrase | handbook/adr-18-single-write-region | Why does a human have to push the button if a whole data centre disappears? | It is not automatic ... seconds of writes.
+paraphrase | handbook/adr-18-single-write-region | In the worst case, how much recent work could vanish? | We accept up to 15 minutes ... seconds of data.
+paraphrase | handbook/adr-21-log-format | Can I look at what a program printed three weeks ago? | Ordinary logs are kept for 14 days.
+paraphrase | handbook/adr-21-log-format | How do I get more verbose output from a live system? | Debug lines are off in production ... by themselves.
+paraphrase | handbook/adr-24-deleting-records | I removed the wrong client. Can I undo it? | A delete button hides the record. It can be brought back for 30 days.
+paraphrase | handbook/adr-24-deleting-records | How quickly must we wipe someone who invokes their right to be forgotten? | A legal erasure request skips ... that it was done.
+paraphrase | handbook/adr-27-buy-address-data | Why did we not simply pay a vendor for the whole postcode lookup? | Vendors charge per lookup ... two engineers.
+paraphrase | handbook/adr-27-buy-address-data | How do we make sure a bad geography file does not reach users? | A fixed list of 500 known addresses ... goes live.
+paraphrase | handbook/oncall-handover | I was woken at 3 in the morning. Do I have to be in at nine? | Being called between 22:00 and 06:00 ... asked for.
+paraphrase | handbook/oncall-handover | My colleague covers my shift. Whom do I have to tell? | Swaps are fine and need no approval ... nothing else.
+paraphrase | handbook/oncall-handover | How soon can a new hire carry the pager? | Nobody is on call for two weeks ... three months.
+paraphrase | handbook/incident-severity | One client saw another client's records. How fast must the authorities hear from us? | The legal deadline for telling the regulator ... investigation is over.
+paraphrase | handbook/incident-severity | Should the person running the response also type the fix? | The lead does not type commands. ... the one who fixes.
+paraphrase | handbook/incident-severity | I can't decide how bad this is. What do I pick? | If you are unsure between two levels, take the higher one.
+paraphrase | handbook/change-freeze | Can I ship before Christmas if my feature is finished? | The release captain decides ... is not a reason.
+paraphrase | handbook/change-freeze | Is it okay to disable a feature in December? | Turning a flag off is always allowed. Turning one on is not.
+paraphrase | handbook/access-requests | It's an emergency and nobody can approve me. How do I get in? | In an incident you can take access ... incident channel.
+paraphrase | handbook/access-requests | What happens to a person's logins on their final day at the firm? | When someone leaves the company ... team lead.
+paraphrase | handbook/access-requests | Why did my permission disappear although I did nothing? | Rights that have not been used for 90 days are removed.
+paraphrase | handbook/secret-rotation | I pushed a password to GitHub. What now? | Remove the key first ... it is on purpose.
+paraphrase | handbook/secret-rotation | When is it safe to delete the previous supplier credential? | Look at the vendor's page ... remove it.
+paraphrase | handbook/backups | What if ransomware gets hold of our admin login? | Copies cannot be changed or deleted ... against ourselves.
+paraphrase | handbook/backups | I need just one lost entry back, not everything. | Do not restore a whole database ... for write access.
+paraphrase | handbook/backups | How do we know that our copies can actually be used? | Each week one database, picked by chance ... ten known records.
+paraphrase | handbook/data-retention | How long do we hold on to pictures of people's doorsteps? | Photos of the front door ... a few weeks.
+paraphrase | handbook/data-retention | May a boss use GPS history to check on staff? | Location of vans is kept ... judge a driver.
+paraphrase | handbook/data-retention | A shop is cancelling with us. What becomes of its information? | When a business customer leaves ... financial records.
+paraphrase | handbook/deploys-and-rollback | Do I need sign-off to undo my release? | Going back is one command ... nobody is waiting.
+paraphrase | handbook/deploys-and-rollback | How does the system judge that a fresh build is unhealthy? | The release is stopped if ... a good release.
+paraphrase | handbook/deploys-and-rollback | Can I run a container that I built on my laptop on the live cluster? | Only images built by our own pipeline ... same code.
+paraphrase | handbook/database-changes | A tiny schema tweak froze the whole app. Why? | Any change to a table waits ... long report is running.
+paraphrase | handbook/database-changes | What is the right way to give a field a better name? | Never rename a column. ... later release.
+paraphrase | handbook/database-changes | How do I backfill millions of records without hurting anyone? | Do it in small batches ... ten seconds late.
+paraphrase | handbook/alerts-and-dashboards | What deserves to get somebody out of bed? | An alert may page a person only if ... Everything else is a ticket.
+paraphrase | handbook/alerts-and-dashboards | How many charts should a service overview have? | Each service has one main dashboard ... are customers all right?
+paraphrase | handbook/capacity-planning | How full may our machines run on a normal day? | Each service must survive the loss ... what they can handle.
+paraphrase | handbook/capacity-planning | When do we have to ask suppliers for bigger allowances before the holidays? | Raising them takes between two and eight weeks ... at the latest.
+paraphrase | handbook/talking-to-customers | May I blame our cloud provider publicly? | Do not name a cause before it is confirmed, and never name a vendor.
+paraphrase | handbook/talking-to-customers | A client wants to know how much compensation they get for the downtime. | Credits for missed service levels ... than people expect.
+paraphrase | handbook/support-escalation | Someone is phoning to find out where their ex's package is going. | A person who asks where somebody else's parcel is ... former partner.
+paraphrase | handbook/support-escalation | A box is dripping something and stinks. | For a parcel that leaks, smells ... the same desk.
+paraphrase | handbook/support-escalation | Why shouldn't I just DM the developer I know? | Use the form, not a private message ... in the daytime.
+paraphrase | handbook/api-versions | How do we reach integrators who ignore our mails about the shutdown? | In the last month we switch the old version off ... still time.
+paraphrase | handbook/api-versions | Does it break clients when we put something new into the response? | Adding a field is not. ... that they do.
+paraphrase | handbook/sandbox | How can a partner rehearse a package going missing? | TE5 1LS is never scanned ... otherwise forget.
+paraphrase | handbook/sandbox | What does a new integrator have to demonstrate before going into production? | Before a partner gets a production key ... too fast.
+paraphrase | handbook/cost-review | My team wants to purchase a small SaaS product. Who signs? | A tool that costs less than 200 euros ... allowed answer.
+paraphrase | handbook/cost-review | What do we do with staging at night to save money? | Test environments that run at night ... for one night.
+paraphrase | handbook/cost-review | How much do we lock in with the cloud provider for a discount? | We commit to a one-year contract ... two minutes' notice.
+paraphrase | handbook/new-service-checklist | How do I retire an old system properly? | Announce it, then block the traffic ... secrets and the topic.
+paraphrase | handbook/new-service-checklist | Who gets paged for something we launched last week? | A new service is on call from the first day ... normal rotation.
+paraphrase | handbook/local-development | My notebook was stolen from the car. | If yours is lost or stolen ... without contact.
+paraphrase | handbook/local-development | Can I grab a few real customers to debug on my own computer? | Never copy production data ... seven alphabets.
+paraphrase | handbook/vendor-outages | Why can't we send money back while the payment company is offline? | Refunds cannot move ... They wait in a queue.
+paraphrase | handbook/vendor-outages | How long can vans manage if the map company goes away? | Without the map supplier ... about a week.
+paraphrase | handbook/driver-and-depot-rules | Nobody was home twice. Where is my package now? | A parcel gets two attempts ... back to the sender.
+paraphrase | handbook/driver-and-depot-rules | Is a sticky note asking to leave it in the shed good enough? | It may be left in a safe place only if ... can write one.
+paraphrase | handbook/driver-and-depot-rules | The dog at the gate looks mean. Must I still go in? | A driver may turn back ... one of the attempts.
+paraphrase | runbooks/payout | How do we get everyone else paid when the bank rejects one hauler's details? | The bank rejects the file because ... without it.
+paraphrase | runbooks/identity | Someone was fired. How long can they still use the system? | Tokens last 20 minutes. ... also revoke it.
+paraphrase | runbooks/vault | After a reboot no new workloads can start. Whom do I wake? | The vault seals itself after ... enter their part.
+paraphrase | runbooks/labelpress | The sticker machine stopped after they rewired the site. | Printers go quiet after a network change ... address again.
+paraphrase | runbooks/labelpress | Wide stickers come out blank but nothing is reported. | Thermal printers silently ignore labels ... reaches the service.
+paraphrase | runbooks/depotsync | A site has lost its internet. What can they plug in? | Ask the depot to plug in the mobile router ... two days.
+paraphrase | runbooks/customs | What is the usual reason for penalties at the border? | The declared value must include the delivery price. ... for a fine.
+paraphrase | runbooks/rateshop | One haulier is dragging down every price check. | One carrier answers slowly ... for 20 minutes.
+paraphrase | runbooks/tracker | Why does a package look delivered before it was picked up? | Scan times are taken from the scanner clock. ... before its collection.
+paraphrase | runbooks/notifier | Texts are going out in the middle of the night about yesterday's drop-off. | The text provider slows down ... sent at night.
+paraphrase | runbooks/warehouse | All amounts in the analytics tables are a hundred times too big. | Money columns are stored in minor units, so 1050 means 10.50.
+paraphrase | runbooks/bus | Can we go back to fewer slices of a stream later? | Partitions can be added but never removed ... for a key.
+paraphrase | runbooks/hookrelay | A client says our authenticity check never passes on their side. | The signature covers the raw body. ... see it fail.
+paraphrase | runbooks/routeplan | Can the person behind the wheel ignore the planned sequence? | Drivers may change the order of stops. ... identical days.
+paraphrase | runbooks/claimsdesk | When do we officially call a package gone? | A parcel counts as lost after 10 days ... abroad.
+# mixed: names the service or topic, but not the exact identifier
+mixed | runbooks/ledger | Can I restart the ledger service at midnight? | Allowed only between closing runs. ... being closed.
+mixed | runbooks/ledger | How do I fix a wrong posting in the ledger? | The ledger never updates a row. ... the same day.
+mixed | runbooks/ledger | One bad journal blocks a currency in the ledger. First step? | Posting stops for a currency ... in the morning.
+mixed | runbooks/gateway | What limits how many connections a gateway pod can take? | Scales on open connections ... refuses new ones.
+mixed | runbooks/gateway | Which flag helps the gateway when identity is slow? | Requests pile up when identity ... minute to 30.
+mixed | runbooks/tracker | How many tracker pods make sense? | One consumer per bus partition. ... sit idle.
+mixed | runbooks/hookrelay | How do I stop hookrelay from sending to one customer? | A large customer returns errors ... closed again.
+mixed | runbooks/addressbook | Why does an addressbook pod take minutes to become ready? | Slow to start. ... it is ready.
+mixed | runbooks/parcelsearch | Search does not show new parcels. How do I compare with the tracker? | New parcels cannot be found ... parcelsearch freshness.
+mixed | runbooks/reports | A customer export blocks a slot in reports. What can I do? | One customer asks for five years ... defer EXPORT.
+mixed | runbooks/warehouse | One table breaks the hourly warehouse load. How do I skip it? | A producer renames a column ... catches up later.
+mixed | runbooks/flagship | Some pods do not get a flag change. What now? | A flag change does not reach some pods ... pods only.
+mixed | runbooks/routeplan | When must routeplan not be restarted? | Do not restart between 03:00 ... search so far.
+mixed | runbooks/vault | How many key holders does the vault need after a restart? | Needs three of five key holders ... restart it alone.
+mixed | runbooks/bus | A broker disk is full because of one topic. How do I trim it? | A disk fills up because one topic ... by hand.
+mixed | runbooks/customs | How do depots continue when the customs gateway is down? | The government gateway has planned downtime ... copies of the form.
+mixed | runbooks/payout | How large can a payout run be with a single approver? | Runs above 250,000 euros ... after 4 hours.
+mixed | services/identity | How long is an account locked after wrong passwords? | @IDN-8013
+mixed | services/reports | How long does a report download link work? | @RPT-8805
+mixed | services/rateshop | What is the heaviest parcel that rateshop can quote? | @RTS-2033
+mixed | services/notifier | How often may an email bounce before the address is blocked? | @NTF-6001
+mixed | services/claimsdesk | How late can a customer open a claim? | @CLM-6601
+mixed | services/bus | What is the largest event the bus accepts? | @BUS-2701
+mixed | services/warehouse | How much data may one warehouse query read? | @WHL-9909
+mixed | services/customs | How long does it take a sender to get an import and export number? | @CUS-3312
+mixed | services/vault | How long does a database credential from the vault live? | @vault.lease_hours
+mixed | services/labelpress | How long are rendered labels stored? | @label.keep_rendered_h
+mixed | handbook/pm-034-webhook-storm | How much random spread do webhook retries have now? | Retry times now include up to 40 percent random spread.
+mixed | handbook/pm-051-export-bill | How much higher was the warehouse bill because of the copied report? | The warehouse bill for the month was 2.1 times the usual amount.
+mixed | handbook/adr-07-outbox | How long do rows stay in the outbox table? | rows older than three days are removed at night
+mixed | handbook/adr-15-idempotency-keys | What happens if an idempotency key is reused with a different body? | If the same key comes with a different body ... helps nobody.
+mixed | handbook/adr-18-single-write-region | How long did the last region switch exercise take? | In the last exercise it took 11 minutes ... allowed to decide.
+mixed | handbook/incident-severity | How soon must the status page be updated for a SEV1? | For SEV1 the duty manager ... within 15 minutes.
+mixed | handbook/change-freeze | When is the long change freeze? | The long one runs from ... tenth of January.
+mixed | handbook/access-requests | How long does write access to production last? | Write access needs the owner of the service and lasts one hour.
+mixed | handbook/secret-rotation | How often do we change API keys of vendors? | API keys of outside vendors are changed every 180 days.
+mixed | handbook/backups | How long would it take to rebuild the search index from scratch? | The search index has its own nightly snapshot ... 19 hours.
+mixed | handbook/data-retention | How long are parcel records with names kept? | Parcel records with names and addresses ... plus one month.
+mixed | handbook/deploys-and-rollback | Until when can I release on a Friday? | Releases are open from 08:00 ... limit is noon.
+mixed | handbook/api-versions | How long is an old API version supported? | A version lives for at least 24 months after its successor.
+mixed | handbook/api-versions | How many API requests per second may one key send? | Each key may send 50 requests per second.
+mixed | handbook/sandbox | When is the sandbox wiped? | The sandbox is wiped on the first Sunday of each month.
+mixed | handbook/capacity-planning | When is the peak season rehearsal? | The rehearsal is on the third Tuesday of September. ... a copy of production.
+mixed | handbook/new-service-checklist | How fast must a new service stop when asked? | It must stop cleanly within 30 seconds ... after that.
+mixed | handbook/vendor-outages | How long until a carrier that cannot be reached disappears from quotes? | If a carrier cannot be reached ... next cheapest carrier.
+# none: the corpus has no answer
+none | - | What is the salary range for a senior engineer? |
+none | - | What does LDG-4177 mean? |
+none | - | Which programming language is the routeplan service written in? |
+none | - | How many parcels did we deliver last year in total? |
+none | - | What is the default of hook.backoff_base_s? |
+none | - | Can drivers bring their children along in the van? |
+none | - | How do I book a meeting room? |
+none | - | What happened in INC-29999? |
+none | - | Which insurance company covers lost parcels? |
+none | - | How much does a depot handheld cost? |
+none | - | Do we have an office in Canada? |
+none | - | Who is the chief executive? |
+none | - | What is the wifi password for the depots? |
+none | - | Which database product does the ledger use? |
+none | - | How many holidays do employees get? |
