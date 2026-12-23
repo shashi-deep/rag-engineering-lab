@@ -1,8 +1,8 @@
 # 04 Embedding upgrade gate
 
-A vector index only works with the embedder that built it. If the model or one of its settings changes
-and the index is not rebuilt, nothing fails as long as the vectors have the same length. Search just
-returns the wrong things. This project detects that, and checks an upgrade before it goes live.
+A check that detects when an index and its embedding model no longer belong together, and a gate that compares an
+upgraded index with the current one before it goes live. If the model or one of its settings changes and the index
+is not rebuilt, search keeps running as long as the vectors have the same length, but the results are wrong.
 
 ## Run it
 
@@ -11,7 +11,7 @@ uv run python 04-embedding-upgrade-gate/demo.py
 uv run pytest 04-embedding-upgrade-gate
 ```
 
-No model is needed. Vectors are recorded.
+No model is needed. The vectors are recorded.
 
 ## Changes that raise no error
 
@@ -23,20 +23,20 @@ No model is needed. Vectors are recorded.
 | Server swapped the model behind the same name | 0.02 | canaries only |
 | Re-indexing job stopped half way | 0.35 | row stamps only |
 
-The lost prefix is a good example of why this is hard to see. The total barely moves, but recall for
-exact names falls from 0.58 to 0.45 while paraphrases rise from 0.58 to 0.64.
+The lost prefix shows why an overall score is not enough. The total barely moves, but recall for exact names falls
+from 0.58 to 0.45 while paraphrases rise from 0.58 to 0.64.
 
 Three checks run when a client opens the index:
 
-1. **Settings.** Model name, vector length and both prefixes are stored with the index.
-2. **Canaries.** Five fixed sentences were embedded when the index was built. They are embedded again and
-   compared. Below a cosine of 0.999 the index refuses to open.
-3. **Row stamps.** Every row carries the fingerprint of its embedder, so a mixed index is visible.
+1. Settings: the model name, the vector length and both prefixes are stored with the index and compared.
+2. Canaries: five fixed sentences were embedded when the index was built. They are embedded again and compared.
+   Below a cosine of 0.999 the index refuses to open.
+3. Row stamps: every row carries the fingerprint of its embedder, so a mixed index is visible.
 
 ## Upgrades
 
-A candidate index is built next to the old one. Both answer the same 201 questions. The alias moves
-only if no question type loses more than 0.05.
+A candidate index is built next to the old one. Both answer the same 201 questions. The alias moves only if no
+question type loses more than 0.05.
 
 ```
 word-hash, 768 numbers per vector
@@ -60,17 +60,17 @@ nomic-512, 512 numbers per vector
 
 ## Limits
 
-- The second model is a simple one: words hashed into a vector. I used it because it is a real embedder
-  with the same length that needs no download. Two neural models would not match either, but the exact
-  numbers would differ.
-- The server swap is simulated by a client that reports the old name. Asking the same local server for the
-  canaries twice gave a cosine of 1.000. Other hardware or batching may give slightly less, so the limit
-  of 0.999 is a starting point.
+- The second embedder is a simple word-hash model: words hashed into a vector of the same length, with no
+  knowledge of meaning. Two neural models would not match either, but the exact numbers would differ.
+- The server swap is simulated by a client that reports the old name. Asking the same local server for the canaries
+  twice gave a cosine of 1.000. Other hardware or batching may give slightly less, so the limit of 0.999 is a
+  starting point.
 - A drop of 0.05 is 3 of 60 questions. A larger question set would allow a tighter limit.
-- The alias is a file here. Elasticsearch, OpenSearch and Qdrant have aliases, and in Postgres a view does it.
+- The alias is a file here. Elasticsearch, OpenSearch and Qdrant have aliases, and in Postgres a view does the same.
 
 ## Sources
 
-- [nomic-embed-text-v1.5 model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5): the prefixes, and
-  how to shorten its vectors
-- [Matryoshka representation learning](https://arxiv.org/abs/2205.13147), the reason why shortening works
+- [nomic-embed-text-v1.5 model card](https://huggingface.co/nomic-ai/nomic-embed-text-v1.5): the prefixes, and how
+  to shorten its vectors
+- [Matryoshka representation learning](https://arxiv.org/abs/2205.13147), the training method that makes shortening
+  possible

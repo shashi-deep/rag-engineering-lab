@@ -1,4 +1,4 @@
-"""Run all cases through a pipeline configuration and turn the answers into four numbers."""
+"""Run all cases through a pipeline configuration and score the answers."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def evaluate(pipeline: Pipeline, config: Config) -> Report:
 
 
 def agreement(pipeline: Pipeline) -> tuple[int, int]:
-    """How often the string rule for `correct` agrees with labels made by reading the answers."""
+    """How often the string rule for `correct` agrees with the labels, which an LLM assigned."""
     labels = json.loads((HERE / "labels.json").read_text("utf-8"))
     same = [
         correct(pipeline.answer(case["question"], CONFIGS[name])[1], case["facts"])

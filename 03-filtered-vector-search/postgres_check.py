@@ -1,5 +1,7 @@
 """The same test on a real server. Needs Postgres with pgvector, which CI starts in a container.
 
+An existing table called `items` is dropped and created again.
+
     DATABASE_URL=postgresql://... \\
     uv run --group postgres python 03-filtered-vector-search/postgres_check.py
 """

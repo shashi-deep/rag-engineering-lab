@@ -18,6 +18,4 @@ if __name__ == "__main__":
         code = quality_gate.main(["--config", name])
         print(f"  exit code {code}")
     same, total = agreement(Pipeline())
-    print(
-        f"\nThe rule for 'correct' agrees with {same} of {total} labels made by reading the answers"
-    )
+    print(f"\nThe rule for 'correct' agrees with {same} of {total} labels assigned by an LLM")

@@ -42,7 +42,7 @@ class Recordings:
     """Model answers stored under a hash of the exact request.
 
     If a change alters the prompt or the passages, the hash changes and there is no answer to
-    replay. That is the point: an old answer says nothing about a new prompt.
+    replay, because an old answer says nothing about a new prompt.
     """
 
     def __init__(self, path: Path = HERE / "recordings.jsonl"):

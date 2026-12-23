@@ -1,4 +1,4 @@
-"""Four ways to rank the same sections: BM25, vectors, rank fusion, and a small router."""
+"""Four ways to rank the same sections: BM25, vectors, rank fusion, and a router."""
 
 from __future__ import annotations
 

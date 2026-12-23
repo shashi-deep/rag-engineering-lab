@@ -47,8 +47,10 @@ class Nomic:
 
 
 class WordHash:
-    """A bag of words hashed into a vector. A real embedder, only a crude one: it knows which
-    words are shared and nothing about meaning. `claims` lets it pretend to be another model."""
+    """A bag of words hashed into a vector. It captures shared words and nothing about meaning.
+
+    `claims` makes it report the settings of another model, which simulates a swapped server.
+    """
 
     def __init__(self, dims: int = 768, claims: Settings | None = None):
         self.dims = dims

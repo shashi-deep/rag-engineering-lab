@@ -1,8 +1,8 @@
 # 07 Tenant isolation tests
 
-When several customers share one retrieval service, the usual test is to search as customer A for a secret of
-customer B. This project has nine versions of a small service with one mistake each, and seven checks. The
-usual test finds two of the nine.
+A test suite that finds leaks between the customers of a shared retrieval service. The usual test searches as
+customer A for a secret of customer B. The suite adds checks for caches, ids, uploads, deletions and scores, and is
+measured on versions of a service that contain one known mistake each. The usual test finds 2 of the 9 mistakes.
 
 ## Run it
 
@@ -11,7 +11,7 @@ uv run python 07-tenant-isolation-tests/demo.py
 uv run pytest 07-tenant-isolation-tests
 ```
 
-No model is needed. Vectors are recorded.
+No model is needed. The vectors are recorded.
 
 ## Result
 
@@ -41,34 +41,46 @@ found, of 9               2  3  2  2  2  2  4
 | Mistake | What goes wrong |
 | --- | --- |
 | `KeywordWithoutFilter` | Hybrid search filters the vector half and forgets the keyword half |
-| `CacheWithoutTenant` | The answer cache is keyed by the question alone |
+| `CacheWithoutTenant` | The key of the answer cache leaves out the tenant |
 | `EmptyMeansEverything` | `if tenant:` skips the filter when the tenant is missing |
 | `PrefixMatch` | `acme` also matches `acme-labs` |
 | `OpenAnyId` | Search is filtered, opening a citation by id is not |
 | `UnlabelledIsPublic` | A document uploaded without a tenant is shown to everybody |
 | `OneRowPerText` | Equal texts share one row, so one tenant takes over the other's file |
 | `SharedWordCounts` | Scores depend on how often a word occurs in other tenants' documents |
-| `FilterAfterSearch` | Other tenants' rows take up the result list and yours go missing |
+| `FilterAfterSearch` | Other tenants' rows take up the result list and a tenant's own rows go missing |
 
-The last two never show foreign text. Check 7 finds them by running each tenant twice, once alone and once
-next to the others, and asking for identical answers.
+The last two never show foreign text. Check 7 finds them by running each tenant twice, once alone and once next to
+the others, and asking for identical answers.
 
 ## How it works
 
-- `service.py` has the correct service. The tenant is checked in one method and applied in another, and nothing
-  else decides about it. Each mistake is a subclass that changes one or two methods.
-- `suite.py` uses only the public methods of a service. Every document carries a marker of its owner, so a
-  leak is a plain text search.
-- To use the checks on your own service, write a class with `upload`, `delete`, `search` and `open`, and pass a
-  function that returns an empty instance to `run`.
+- `service.py` has the correct service. The tenant is checked in one method and applied in another, and nothing else
+  decides about it. Each mistake is a subclass that changes one or two methods.
+- `suite.py` uses only the public methods of a service. Every document carries a marker of its owner, so a leak is
+  found by a plain text search.
+
+To test another service, write an adapter with these methods and pass a function that returns an empty instance to
+`run`. The instance must know the tenants `acme`, `acme-labs` and `birch`, and raise `service.Denied` for a request
+it refuses.
+
+| Method | Returns |
+| --- | --- |
+| `upload(tenant, source, text)` | The id of the stored passage |
+| `delete(tenant, source)` | Nothing |
+| `search(tenant, question)` | A list of dictionaries with at least `source` and `text` |
+| `open(tenant, id)` | The passage as a dictionary |
+
+Check 7 compares whole results between two instances, so leave out values that differ on each run, such as random ids.
 
 ## Limits
 
-- I wrote the mistakes and the checks, so nine of nine shows that the checks work, not that they are complete.
-- Not covered: logs and traces, prompt injection inside a document, embeddings sent to a shared provider,
-  response times, and permissions within a tenant.
-- Filtering in application code is one layer. Postgres row-level security or a separate index per tenant puts a
-  second one under it.
+- The mistakes and the checks were designed together. Finding all nine shows that the checks cover known mistakes,
+  and says nothing about the detection rate for unknown ones.
+- Not covered: logs and traces, prompt injection inside a document, embeddings sent to a shared provider, response
+  times, and permissions within a tenant.
+- Filtering in application code is one layer. Postgres row-level security or a separate index per tenant adds a
+  second one.
 
 ## Sources
 

@@ -2,8 +2,9 @@
 
     uv run python corpus/build_corpus.py
 
-The handbook is written by hand. Service references, runbooks, incident logs and release notes are
-rendered from source/services.toml with a fixed seed, so the output is the same on every machine.
+The handbook pages are stored in docs/handbook and are not rendered. Service references, runbooks,
+incident logs and release notes are rendered from source/services.toml with a fixed seed, so the
+output is the same on every machine.
 """
 
 from __future__ import annotations

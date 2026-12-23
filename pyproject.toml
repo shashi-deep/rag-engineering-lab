@@ -1,7 +1,7 @@
 [project]
 name = "rag-engineering-lab"
 version = "0.1.0"
-description = "Seven small experiments on retrieval quality and operations"
+description = "Retrieval for RAG systems: search quality, index upgrades, ingestion and tenant isolation"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = ["numpy>=2"]

@@ -52,7 +52,7 @@ def test_one_flipped_case_passes_and_two_do_not():
     assert verdict(Report(scores={"correct": 0.70 - 2 / 30}), baseline) != {}
 
 
-def test_the_string_rule_mostly_agrees_with_a_reader(pipeline):
+def test_the_string_rule_mostly_agrees_with_the_llm_labels(pipeline):
     same, total = agreement(pipeline)
     assert total == 60
     assert same / total > 0.8

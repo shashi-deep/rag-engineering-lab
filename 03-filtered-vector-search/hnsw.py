@@ -1,4 +1,4 @@
-"""A small HNSW index with an iterative scan, to show what a filter does to it.
+"""An HNSW index with an iterative scan, to measure what a filter does to its results.
 
 The index follows Malkov and Yashunin, https://arxiv.org/abs/1603.09320. The iterative scan follows
 the idea in pgvector: keep the candidates that the first search threw away and go on from them.

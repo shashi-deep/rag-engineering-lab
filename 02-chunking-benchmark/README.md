@@ -1,8 +1,8 @@
 # 02 Chunking benchmark
 
-Chunking strategies are often compared by "is the answer in the best 5 chunks". That favours large
-chunks, because five large chunks are simply more text. This project compares seven strategies twice:
-with the same number of chunks, and with the same number of tokens.
+A benchmark that compares chunking strategies at the same token cost. The common measure, "is the answer in the
+best 5 chunks", favours large chunks, because five large chunks contain more text. Here every strategy is scored
+twice: with the same number of chunks and with the same number of tokens.
 
 ## Run it
 
@@ -15,8 +15,8 @@ No model is needed. The vectors are recorded in `data/chunks-256.npz`.
 
 ## Result
 
-94 documents, 201 questions, vector search only. A question counts as answered only if the chunks
-that are sent contain every character of the labelled answer.
+94 documents, 201 questions, vector search only. A question counts as answered only if the chunks that are sent
+contain every character of the labelled answer.
 
 ```
 Same number of chunks (5): the usual comparison
@@ -40,34 +40,35 @@ section+title                  0.57         0.64         0.76         0.84
 small-to-big                   0.64         0.74         0.80         0.86
 ```
 
-- With five chunks, 300-word windows look as good as sections (0.65 and 0.68). They send four times
-  as many tokens for it. With 500 tokens for both, it is 0.42 against 0.72.
+- With five chunks, 300-word windows look as good as sections (0.65 and 0.68), but they send four times as many
+  tokens. With 500 tokens for both, the scores are 0.42 and 0.72.
 - Overlap changed little.
-- Putting the document title in front of each section made search worse overall (0.61 against 0.68).
-  By question type, it helped questions that name a service (0.93 to 0.98) and hurt exact error codes
-  (0.73 to 0.52), because all sections of a document start to look alike.
+- Putting the document title in front of each section lowered the overall score from 0.68 to 0.61. By question
+  type, it helped questions that name a service (0.93 to 0.98) and hurt exact error codes (0.73 to 0.52). A likely
+  reason is that the shared title makes all sections of a document more alike.
 
 ## How it works
 
-- `chunkers.py` has the strategies. Each returns the text to index and the chunk to send. They are the
-  same except for small-to-big, which indexes paragraphs and sends the section around the hit.
-- `bench.py` takes chunks in rank order until the budget is used up, then checks if the answer arrived
+- `chunkers.py` has the strategies. Each returns the text to index and the chunk to send. The two are the same
+  except for small-to-big, which indexes paragraphs and sends the section around the hit.
+- `bench.py` takes chunks in rank order until the budget is used up, then checks whether the answer arrived
   complete. Two chunks that meet in the middle of an answer count as complete.
-- A test checks that no strategy drops text. It found a real mistake in my first small-to-big: 62
-  chunks, among them the first section of every handbook page, were never indexed.
+- A test checks that no strategy drops text from the documents.
 
 ## Limits
 
-- Tokens are counted as words and punctuation marks, which needs no model. For the local chat model
-  (Ministral 3 3B) one of these was about 1.6 real tokens, measured on 11 sections.
-- "The text arrived" is not "the model answered well". The section strategy can send "Safe at any time."
-  without saying which service is meant. Small-to-big sends the title with it.
-- The documents are short and have clean headings. Scanned PDFs or long prose would rank differently.
-- Vectors are cut to 256 numbers to keep the repo small. The scores are a little lower than with 768.
+- A chunk that does not fit the budget is left out, not cut. With 250 tokens most 300-word windows cannot be sent
+  at all, which explains part of their low score there.
+- Tokens are counted as words and punctuation marks, which needs no model. For the local chat model (Ministral 3
+  3B) one of these was about 1.6 real tokens, measured on 11 sections.
+- The benchmark checks that the text arrived. It does not check that a model answers well from it. The section
+  strategy can send "Safe at any time." without the name of the service, while small-to-big sends the title too.
+- The documents are short and have clean headings. Scanned PDFs or long prose may give a different ranking.
+- Vectors are cut to 256 numbers to limit the size of the repository. The scores are slightly lower than with 768.
 
 ## Sources
 
-- [Evaluating chunking strategies](https://www.trychroma.com/research/evaluating-chunking) by Chroma, which
-  measures at token level as well
-- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) by Anthropic, a stronger
-  form of adding context to chunks: a model writes a sentence for each one. Not tested here.
+- [Evaluating chunking strategies](https://www.trychroma.com/research/evaluating-chunking) by Chroma, which also
+  measures at token level
+- [Contextual retrieval](https://www.anthropic.com/research/contextual-retrieval) by Anthropic, a stronger form of
+  adding context to chunks, in which a model writes a sentence for each one. It was not tested here.

@@ -26,6 +26,6 @@ def test_questions_without_an_answer_name_nothing_that_exists():
             assert name not in text
 
 
-def test_the_file_list_is_plain_ascii():
+def test_the_documents_are_plain_ascii():
     for name, text in load_docs().items():
         assert text.isascii(), name
