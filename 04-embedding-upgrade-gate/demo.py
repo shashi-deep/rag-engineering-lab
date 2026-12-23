@@ -31,7 +31,9 @@ def main() -> None:
         ("re-indexing job stopped half way", half, nomic),
     ]
     for name, used, embedder in cases:
-        print(f"{name}: recall@5 {mean(hits(used, embedder, chunks, questions)):.2f}")
+        found = hits(used, embedder, chunks, questions)
+        by_type = "  ".join(f"{r.kind} {r.new:.2f}" for r in compare(before, found, questions))
+        print(f"{name}: recall@5 {mean(found):.2f}  ({by_type})")
         for problem in used.check(embedder) or ["check passed"]:
             print(f"    {problem}")
 
