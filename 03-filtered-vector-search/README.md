@@ -80,8 +80,8 @@ Partitioning was not measured here.
 ## Limits
 
 - The vectors are synthetic, with 32 numbers in 50 clusters. Real embeddings have more numbers and a different shape.
-- HNSW uses random levels, so the Postgres figures change from run to run. In four CI runs with the default
-  setting, recall was 0.83 to 0.90 for the 1 percent filter and 0.15 to 0.21 for the far cluster.
+- HNSW uses random levels, so the Postgres figures change from run to run. In five CI runs with the default
+  setting, recall was 0.83 to 0.90 for the 1 percent filter and 0.14 to 0.21 for the far cluster.
 - The Python index is a teaching implementation. When it reaches its row limit it stops, while pgvector still
   returns the candidates it has left.
 - Indexes that look at the filter while they walk the graph are not covered, as in
